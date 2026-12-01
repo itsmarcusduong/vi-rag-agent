@@ -18,6 +18,8 @@ Rules fixed **before** running experiments, so results cannot be tuned after the
 - Observed in the M2 run: the HF test split has no question flagged unanswerable (0 of 7,301), unlike
   train (9,216 of 28,454) and validation (1,161 of 3,814). Answerability flags on test are therefore
   not trusted; the passage mapping (what retrieval needs) is unaffected.
+- Checked on the dataset viewer (2026-12-02): the test split has no gold answers (`answers` null).
+  Answer-level metrics (M5) therefore use held-out train articles (ADR-0006).
 - Observed in the M2 run: 582 of 5,317 passages are used by questions in more than one split. Harmless
   for BM25 (nothing is trained), but **any model trained on train questions (M3 fine-tuning) has seen
   some test passages**. Before fine-tuning, report results on test questions whose passage never

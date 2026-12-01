@@ -5,6 +5,10 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Decided
+- ADR-0006 (#29): the HF test split has no gold answers, so M5 answer metrics use held-out train
+  articles that share no passage with validation or test (protocol Amendment 1).
+
 ### Added
 - M5 answer generation pipeline (#29): `qa.py` (SQuAD-style EM/F1 with NFC and syllable tokens),
   `generation.py` (prompts from the protocol, 4-bit `HFGenerator`), gold answers in the benchmark,

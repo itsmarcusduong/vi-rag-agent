@@ -74,3 +74,27 @@ Faithfulness of free-form answers, unanswerable questions, agentic tool use (lat
 ## Budget
 About 16,000 generations [INFERENCE: estimated 1-2 T4 hours; not measured]. The workflow fails fast if the
 kernel stays queued and can fetch the output later.
+
+## Amendment 1 (2026-12-02, ADR-0006): held-out answer set from train articles
+Recorded before the rerun; the text above is kept unchanged.
+
+**Why.** The first run (2026-11-23/24) passed the gate, stage A and stage B, then stopped at the test stage
+because the test sample was empty. The Hugging Face mirror ships the test split without gold answers:
+`answers` and `plausible_answers` are null and all 7,301 `is_impossible` flags are false
+[WEB SOURCE: datasets-server rows and statistics for `taidng/UIT-ViQuAD2.0`, split test, read 2026-12-02].
+EM/F1 therefore cannot be computed on test. No result file was saved from that run; validation values
+printed in its log are not reported and played no part in this amendment.
+
+**Change (test sample only).** The decision sample is drawn from the train split instead of test:
+- Pool: train questions that are answerable and have at least one gold answer, whose article (title)
+  has no passage used by any validation or test question.
+- Sample: 2,000 questions without replacement from the pool, with the same `default_rng(0)` generator
+  drawn after the 1,000-question validation sample (so the validation sample is unchanged).
+- Why this is held out: nothing in the system is fitted on train questions (BM25 uses fixed k1 and b,
+  e5-base and the LLMs are used as released, RRF k and every M5 choice are made on validation). Excluding
+  articles that touch validation or test keeps held-out passages disjoint from the selection data.
+- The passage-unseen-in-train subset no longer applies (every held-out passage is train-only by
+  construction) and is dropped. Pool size and the number of excluded articles are reported.
+
+Everything else (models, prompts, stages A and B, selection rules, decision rule, gate) is unchanged.
+The rerun repeats stages A and B from scratch.
