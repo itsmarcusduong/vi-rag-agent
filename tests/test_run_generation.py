@@ -21,7 +21,7 @@ CITIES = [f"thành{i}" for i in range(24)]
 DISHES = [f"món{i}" for i in range(24)]
 
 
-def records(split, idx, offset):
+def records(split, idx, offset, with_answers=True):
     out = []
     for j, i in enumerate(idx):
         ctx = f"Bài {i} kể rằng thành phố {CITIES[i]} nổi tiếng với {DISHES[i]} ngon."
@@ -33,7 +33,7 @@ def records(split, idx, offset):
                     "context": ctx,
                     "question": f"Thành phố {CITIES[i]} nổi tiếng với món gì (câu {r})?",
                     "is_impossible": False,
-                    "answers": {"text": [DISHES[i]]},
+                    "answers": {"text": [DISHES[i]]} if with_answers else None,
                 }
             )
     return out
@@ -44,8 +44,8 @@ def fake_bench():
         {
             "train": records("train", range(0, 8), 0),
             "validation": records("validation", range(8, 16), 100),
-            # passages 4..7 are shared with train, 16..23 are unseen
-            "test": records("test", list(range(4, 8)) + list(range(16, 24)), 200),
+            # like the HF mirror: test has no answers; passages 4..7 are shared with train
+            "test": records("test", list(range(4, 8)) + list(range(16, 24)), 200, False),
         }
     )
 
@@ -129,7 +129,13 @@ def test_full_pipeline_with_failing_models(run):
     assert out["selected_model"]["id"] == "L1"
 
     s = out["samples"]
-    assert s["validation"] == 16 and s["test"] == 24 and s["test_unseen"] == 16
+    # held-out pool: train articles T0..T3 only (T4..T7 share passages with test), 2 questions each
+    assert s["validation"] == 16 and s["heldout"] == 8
+    assert out["gold_answers"]["heldout_pool"] == {
+        "train_answerable": 16,
+        "in_pool": 8,
+        "articles_excluded": 4,
+    }
 
     # Closed-book is always wrong, the oracle passage always right.
     assert out["stage_a"]["L1/closed_book"]["f1"] == 0.0
@@ -146,7 +152,8 @@ def test_full_pipeline_with_failing_models(run):
     # The fake only reads passage [1], so k does not change F1: the tie rule picks k = 1.
     assert out["selected_k"]["k"] == 1
     k = out["selected_k"]["k"]
-    assert set(out["test"]) >= {"closed_book", f"bm25_top{k}", f"hybrid_top{k}", "paired_unseen"}
+    assert set(out["heldout"]) >= {"closed_book", f"bm25_top{k}", f"hybrid_top{k}", "paired"}
+    assert all(e["qid"].startswith("train:") for e in out["heldout"]["closed_book"]["examples"])
     assert out["decision"]["rag_adopted"] is True
     assert len(out["stage_a"]["L1/hybrid_top3"]["examples"]) == 16  # fewer than 30 questions
 
@@ -213,17 +220,44 @@ def test_contains_zero(ci, expected):
 
 
 def test_missing_test_answers_fail_at_load(run, monkeypatch):
-    # The public test split may ship without gold answers: stop before any generation.
-    def no_test_answers():
+    # An empty held-out pool must stop the run before any generation.
+    def no_train_answers():
         bench = fake_bench()
-        bench.answers["test"] = {q: [] for q in bench.answers["test"]}
+        bench.answers["train"] = {q: [] for q in bench.answers["train"]}
         return bench
 
-    monkeypatch.setattr(rg, "load_viquad", no_test_answers)
+    monkeypatch.setattr(rg, "load_viquad", no_train_answers)
     code, out = run(target=-1.0)
     assert code == 1
     assert (
-        out["stage_status"]["load"].startswith("FAILED") and "test" in out["stage_status"]["load"]
+        out["stage_status"]["load"].startswith("FAILED")
+        and "heldout" in out["stage_status"]["load"]
     )
-    assert out["gold_answers"]["test"]["with_gold"] == 0
+    assert out["gold_answers"]["heldout_pool"]["in_pool"] == 0
     assert "stage_a" not in out
+
+
+def test_heldout_pool_excludes_articles_touching_validation_or_test():
+    bench = fake_bench()
+    golds = dict(bench.answers["train"])
+    golds["train:0"] = []  # a train question without gold answers is never sampled
+    pool, excluded = rg.heldout_pool(bench, golds)
+    titles = {bench.titles[next(iter(bench.qrels["train"][q]))] for q in pool}
+    assert titles == {"T0", "T1", "T2", "T3"}  # T4..T7 share passages with the test split
+    assert "train:0" not in pool and "train:1" in pool
+    assert excluded == 4
+    assert not any(q.startswith(("validation:", "test:")) for q in pool)
+
+
+def test_validation_sample_is_drawn_first_with_seed_0(run, monkeypatch):
+    # Amendment 1 keeps the validation sample of the first run: default_rng(0), validation first.
+    monkeypatch.setattr(rg, "VAL_N", 5)
+    monkeypatch.setattr(rg, "TEST_N", 3)
+    _, first = run(target=-1.0)
+    _, out = run(target=first["reproduction_gate"]["reproduced_mrr@10"])
+    bench = fake_bench()
+    rng = np.random.default_rng(0)
+    expected_val = rg.sample_ids(sorted(bench.answers["validation"]), 5, rng)
+    expected_held = rg.sample_ids(rg.heldout_pool(bench, bench.answers["train"])[0], 3, rng)
+    assert [e["qid"] for e in out["stage_a"]["L1/closed_book"]["examples"]] == expected_val
+    assert [e["qid"] for e in out["heldout"]["closed_book"]["examples"]] == expected_held

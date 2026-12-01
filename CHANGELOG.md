@@ -18,6 +18,8 @@ versioning: [SemVer](https://semver.org/).
   undocumented or a relative link is broken.
 
 ### Changed
+- `run_generation.py` decides on held-out train articles instead of the answerless test split
+  (#29, ADR-0006): `heldout_pool`, pool counts in the results file, unseen subset dropped.
 - Kaggle kernels copy declared outputs even when the script fails (#29); the first M5 run lost its
   stage A/B results this way.
 - `run_generation.py` records how many questions have gold answers and stops at load if a sample is
