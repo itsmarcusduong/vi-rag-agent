@@ -26,9 +26,19 @@ Put the marker `[skip kaggle]` in the commit message of docs-only commits. The w
 message of the pushed head commit only, so never quote the marker in a commit that should run.
 
 ## Kernel stuck in QUEUED, or finished after the workflow gave up
-The workflow fails after 30 polls in `QUEUED` (no GPU quota or capacity). The kernel may still run later
-on Kaggle. To collect its output without starting a new version, push a commit whose message contains
-`[kaggle fetch]` to the same `kaggle/<job>` branch.
+The `kaggle` workflow fails after 30 polls in `QUEUED`. Its log and job summary print the kernel's edit
+URL. A queued kernel often starts only after it is run from the Kaggle editor:
+
+1. Open the URL (`https://www.kaggle.com/code/<user>/vi-rag-agent-<job>/edit`).
+2. **Save Version > Save & Run All**. Do not edit the code: `run.py` is pinned to the branch commit.
+3. Nothing else. The scheduled `kaggle-collect` workflow (hourly, and on demand from the Actions tab)
+   checks every `kaggle/<job>` branch; when the kernel is `COMPLETE` it downloads the declared outputs
+   and commits them to the branch if they changed.
+
+`scripts/kaggle_collect.py` accepts an output only if it is valid JSON whose `git_commit` is part of the
+branch, so a run of other code is never committed; outputs are copied all-or-nothing. A commit whose
+message contains `[kaggle fetch]` still collects the output immediately, without a new kernel version.
+A kernel that ends in `ERROR` is not collected; its log tail is printed in the `kaggle` run.
 
 ## What runs where
 - Kernels are private. They clone this public repository at the exact commit, install the package,

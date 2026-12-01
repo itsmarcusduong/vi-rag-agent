@@ -1,0 +1,100 @@
+name: kaggle-collect
+
+# Collects the output of Kaggle kernels that finished after the `kaggle` workflow stopped waiting,
+# for example a kernel stuck in QUEUED that was started by hand with "Save & Run All" in the Kaggle
+# editor. For every branch kaggle/<job>: if the kernel is COMPLETE, the declared outputs are checked
+# (valid JSON, git_commit in the branch) and committed to the branch when they differ.
+# Idempotent: re-collecting the same output commits nothing.
+on:
+  schedule:
+    - cron: "23 * * * *"  # hourly; scheduled runs use the workflow file on main
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Only this kaggle/<job> branch (empty: all)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+env:
+  KAGGLE_USER: ${{ vars.KAGGLE_USERNAME || 'minhquangdng' }}
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      branches: ${{ steps.list.outputs.branches }}
+    steps:
+      - id: list
+        env:
+          ONLY: ${{ inputs.branch }}
+          REPO: ${{ github.server_url }}/${{ github.repository }}.git
+        run: |
+          branches="$(git ls-remote --heads "$REPO" 'kaggle/*' | sed 's|.*refs/heads/||')"
+          if [ -n "$ONLY" ]; then branches="$(echo "$branches" | grep -x "$ONLY" || true)"; fi
+          json="$(echo "$branches" | sed '/^$/d' | jq -R . | jq -sc .)"
+          echo "branches=$json" >> "$GITHUB_OUTPUT"
+          echo "kaggle branches: $json"
+
+  collect:
+    needs: list
+    if: ${{ needs.list.outputs.branches != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: ${{ fromJSON(needs.list.outputs.branches) }}
+    # Same group as the `kaggle` workflow on that branch, so the two never commit at the same time.
+    concurrency:
+      group: kaggle-refs/heads/${{ matrix.branch }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.branch }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Kaggle CLI
+        run: pip install --quiet "kaggle==2.2.5" six
+      - name: Kernel status
+        id: status
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          BRANCH: ${{ matrix.branch }}
+        run: |
+          job="${BRANCH#kaggle/}"
+          echo "job=$job" >> "$GITHUB_OUTPUT"
+          python scripts/kaggle_job.py info --job "$job" --user "$KAGGLE_USER" | tee -a "$GITHUB_OUTPUT"
+          kernel="$(python scripts/kaggle_job.py info --job "$job" --user "$KAGGLE_USER" | sed -n 's/^kernel=//p')"
+          status="$(kaggle kernels status "$kernel" 2>&1 || true)"
+          echo "$status"
+          state="$(echo "$status" | tr '[:upper:]' '[:lower:]' | grep -oE 'complete|running|queued|error|cancel' | head -1)"
+          echo "state=${state:-unknown}" >> "$GITHUB_OUTPUT"
+          echo "- \`$BRANCH\`: ${state:-unknown}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Download output
+        if: ${{ steps.status.outputs.state == 'complete' }}
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          mkdir -p kout
+          kaggle kernels output "${{ steps.status.outputs.kernel }}" -p kout
+          find kout -maxdepth 3 -type f | head -50
+          python scripts/kaggle_log_tail.py kout 60
+      - name: Commit results
+        if: ${{ steps.status.outputs.state == 'complete' }}
+        run: |
+          python scripts/kaggle_collect.py kout ${{ steps.status.outputs.outputs }}
+          git add ${{ steps.status.outputs.outputs }}
+          if git diff --cached --quiet; then
+            echo "Results identical to the committed version."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "results(${{ steps.status.outputs.job }}): collected Kaggle output (code commit recorded in the JSON)"
+          git push

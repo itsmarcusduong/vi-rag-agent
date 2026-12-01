@@ -33,6 +33,8 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # kaggle_collect.py checks that the result's git_commit is in this branch
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -82,7 +84,14 @@ jobs:
               *queued*)
                 queued=$((queued + 1))
                 if [ "$queued" -gt "$MAX_QUEUED_POLLS" ]; then
-                  echo "::error::Kernel still QUEUED after $MAX_QUEUED_POLLS polls: check Kaggle GPU quota or running sessions, then push a commit marked [kaggle fetch] to collect the output later"
+                  url="https://www.kaggle.com/code/$KERNEL/edit"
+                  echo "::error::Kernel still QUEUED after $MAX_QUEUED_POLLS polls. Open $url and use Save Version > Save & Run All; the scheduled kaggle-collect workflow commits the output when it completes."
+                  {
+                    echo "### Kaggle kernel still QUEUED"
+                    echo "1. Open [$KERNEL]($url)."
+                    echo "2. Save Version > **Save & Run All** (do not edit the code: it is pinned to \`${GITHUB_SHA::7}\`)."
+                    echo "3. Nothing else: \`kaggle-collect\` checks every hour and commits the result to this branch."
+                  } >> "$GITHUB_STEP_SUMMARY"
                   exit 1
                 fi ;;
             esac
@@ -107,12 +116,8 @@ jobs:
           path: kout/
       - name: Commit results
         run: |
-          for out in ${{ steps.build.outputs.outputs }}; do
-            found="$(find kout -type f -name "$(basename "$out")" | head -1)"
-            if [ -z "$found" ]; then echo "::error::Missing output $out"; exit 1; fi
-            cp "$found" "$out"
-            git add "$out"
-          done
+          python scripts/kaggle_collect.py kout ${{ steps.build.outputs.outputs }}
+          git add ${{ steps.build.outputs.outputs }}
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git diff --cached --quiet; then
