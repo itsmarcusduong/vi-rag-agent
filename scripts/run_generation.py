@@ -1,6 +1,7 @@
 """M5: RAG answer generation with open LLMs (docs/protocols/m5_generation.md, issue #29).
 
-Stages: load -> gate -> stage_a (model selection) -> stage_b (context ablation) -> test (decision).
+Stages: load -> gate -> stage_a (model selection) -> stage_b (context ablation) -> heldout
+(decision on held-out train articles, Amendment 1 / ADR-0006).
 Writes results/m5_generation.json with a stage_status block; exits 1 if a stage fails.
 """
 
@@ -91,6 +92,17 @@ def sample_ids(ids: list[str], n: int, rng: np.random.Generator) -> list[str]:
     if n >= len(ids):
         return ids
     return sorted(ids[i] for i in rng.choice(len(ids), size=n, replace=False))
+
+
+def heldout_pool(bench, golds: dict) -> tuple[list[str], int]:
+    """Answerable train questions with gold answers whose article has no validation/test passage."""
+    touched = {bench.titles[d] for d, splits in bench.passage_splits.items() if splits - {"train"}}
+    train_q, train_rel = bench.subset("train", True)
+    pool = [
+        q for q in train_q if golds.get(q) and bench.titles[next(iter(train_rel[q]))] not in touched
+    ]
+    train_articles = {bench.titles[next(iter(r))] for r in train_rel.values()}
+    return sorted(pool), len(train_articles & touched)
 
 
 def answer(gen, questions: dict, qids: list[str], contexts: dict | None) -> dict:
@@ -224,16 +236,32 @@ def main() -> int:
         doc_ids = list(bench.corpus)
         texts = [bench.corpus[d] for d in doc_ids]
         val_q, val_rel = bench.subset("validation", True)
-        test_q, test_rel = bench.subset("test", True)
-        golds = {**bench.answers["validation"], **bench.answers["test"]}
-        gold_passage = {q: next(iter(r)) for q, r in {**val_rel, **test_rel}.items()}
+        train_q, train_rel = bench.subset("train", True)
+        golds = {**bench.answers["validation"], **bench.answers["train"]}
+        gold_passage = {q: next(iter(r)) for q, r in {**val_rel, **train_rel}.items()}
         groups = gold_passage  # cluster unit for the bootstrap: the gold passage
 
+        # Amendment 1 / ADR-0006: the HF test split has no answers; decide on held-out train
+        # articles instead.
+        pool, excluded_articles = heldout_pool(bench, golds)
         rng = np.random.default_rng(SEED)
         val_ids = sample_ids([q for q in val_q if golds.get(q)], VAL_N, rng)
-        test_ids = sample_ids([q for q in test_q if golds.get(q)], TEST_N, rng)
-        unseen = [q for q in test_ids if "train" not in bench.passage_splits[gold_passage[q]]]
-        questions = {**val_q, **test_q}
+        test_ids = sample_ids(pool, TEST_N, rng)
+        payload["gold_answers"] = {
+            "validation": {
+                "answerable": len(val_q),
+                "with_gold": sum(1 for q in val_q if golds.get(q)),
+            },
+            "heldout_pool": {
+                "train_answerable": len(train_q),
+                "in_pool": len(pool),
+                "articles_excluded": excluded_articles,
+            },
+        }
+        for split, ids in (("validation", val_ids), ("heldout", test_ids)):
+            if not ids:  # fail before any GPU work, not after hours of generation
+                raise ValueError(f"no answerable {split} questions with gold answers")
+        questions = {**val_q, **train_q}
 
         bm25 = BM25Retriever(doc_ids, texts, BM25Params(1.5, 0.75))
         full_val_ids = list(val_q)
@@ -251,8 +279,8 @@ def main() -> int:
         payload["samples"] = {
             "seed": SEED,
             "validation": len(val_ids),
-            "test": len(test_ids),
-            "test_unseen": len(unseen),
+            "heldout": len(test_ids),
+            "heldout_source": "train articles with no validation/test passage (ADR-0006)",
             "validation_passages": len({groups[q] for q in val_ids}),
         }
         payload["dataset"] = {"hf_id": HF_DATASET, **bench.stats()}
@@ -376,28 +404,23 @@ def main() -> int:
             test[key], pq_t[key] = summarise(v, golds, groups, test_ids[:N_EXAMPLES])
         gen.close()
         hyb, bm, cb = f"hybrid_top{chosen_k}", f"bm25_top{chosen_k}", "closed_book"
-        for subset_name, ids in (("all", test_ids), ("unseen", unseen)):
-            sub = {s: {q: pq_t[s][q] for q in ids} for s in pq_t}
-            test[f"paired_{subset_name}"] = {
-                "hybrid_vs_closed_book": paired(sub[cb], sub[hyb], groups),
-                "hybrid_vs_bm25": paired(sub[bm], sub[hyb], groups),
-                "f1": {
-                    s: round(float(np.mean([v["f1"] for v in sub[s].values()])), 4) for s in sub
-                },
-            }
-        status["test"] = "OK"
+        test["paired"] = {
+            "hybrid_vs_closed_book": paired(pq_t[cb], pq_t[hyb], groups),
+            "hybrid_vs_bm25": paired(pq_t[bm], pq_t[hyb], groups),
+        }
+        status["heldout"] = "OK"
     except Exception as exc:
-        status["test"] = f"FAILED: {type(exc).__name__}: {exc}"
+        status["heldout"] = f"FAILED: {type(exc).__name__}: {exc}"
         traceback.print_exc()
-        payload["test"] = test
+        payload["heldout"] = test
         return finish(1)
-    payload["test"] = test
+    payload["heldout"] = test
 
-    pa, pu = test["paired_all"], test["paired_unseen"]
+    pa = test["paired"]
     payload["decision"] = {
         "rag_adopted": pa["hybrid_vs_closed_book"]["f1"]["ci95"][0] > 0,
         "adr_0003_confirmed_downstream": pa["hybrid_vs_bm25"]["f1"]["ci95"][0] > 0,
-        "unseen_hybrid_vs_closed_book_f1": pu["hybrid_vs_closed_book"]["f1"],
+        "evaluated_on": "held-out train articles (ADR-0006), not the test split",
         "model": LLMS[selected],
         "k": chosen_k,
     }

@@ -5,6 +5,10 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Decided
+- ADR-0006 (#29): the HF test split has no gold answers, so M5 answer metrics use held-out train
+  articles that share no passage with validation or test (protocol Amendment 1).
+
 ### Added
 - M5 answer generation pipeline (#29): `qa.py` (SQuAD-style EM/F1 with NFC and syllable tokens),
   `generation.py` (prompts from the protocol, 4-bit `HFGenerator`), gold answers in the benchmark,
@@ -14,6 +18,12 @@ versioning: [SemVer](https://semver.org/).
   undocumented or a relative link is broken.
 
 ### Changed
+- `run_generation.py` decides on held-out train articles instead of the answerless test split
+  (#29, ADR-0006): `heldout_pool`, pool counts in the results file, unseen subset dropped.
+- Kaggle kernels copy declared outputs even when the script fails (#29); the first M5 run lost its
+  stage A/B results this way.
+- `run_generation.py` records how many questions have gold answers and stops at load if a sample is
+  empty (#29).
 - Kaggle workflow prints the last 200 lines of the kernel log (#29), so a failed run can be read
   without downloading the artifact.
 - README brought up to date (#32): status, extras, project layout. Rule for when README must change
