@@ -46,3 +46,43 @@ def f1_score(prediction: str, golds: Sequence[str]) -> float:
     if not golds:
         raise ValueError("at least one gold answer is required")
     return max(_f1(prediction, g) for g in golds)
+
+
+# M5.1: SQuAD 2.0-style scoring with abstention (docs/protocols/m51_agent.md)
+ABSTAIN_NORMALIZED = "không có câu trả lời"
+
+
+def is_abstention(prediction: str) -> bool:
+    return normalize_answer(prediction) == ABSTAIN_NORMALIZED
+
+
+def overall_scores(prediction: str, golds: Sequence[str]) -> dict:
+    """EM/F1 where ``golds=[]`` marks an unanswerable question.
+
+    Unanswerable: 1 if the system abstains, else 0. Answerable: 0 if it abstains, else EM/F1.
+    """
+    abstained = is_abstention(prediction)
+    if not golds:
+        score = float(abstained)
+        return {"em": score, "f1": score, "abstained": abstained}
+    if abstained:
+        return {"em": 0.0, "f1": 0.0, "abstained": True}
+    return {
+        "em": exact_match(prediction, golds),
+        "f1": f1_score(prediction, golds),
+        "abstained": False,
+    }
+
+
+def grounded(prediction: str, passages: Sequence[str]) -> bool | None:
+    """Whether a non-abstained answer appears verbatim (normalised) in the passages shown.
+
+    None for abstentions; False for an empty answer.
+    """
+    if is_abstention(prediction):
+        return None
+    answer = normalize_answer(prediction)
+    if not answer:
+        return False
+    context = " ".join(normalize_answer(p) for p in passages)
+    return f" {answer} " in f" {context} "

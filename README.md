@@ -110,13 +110,13 @@ pytest
 ```
 
 Optional extras: `.[retrieval]` (BM25, FAISS), `.[data]` (UIT-ViQuAD download), `.[dense]`
-(sentence-transformers encoders), `.[generation]` (4-bit LLM answering, GPU), `.[agent]`, `.[api]`.
+(sentence-transformers encoders), `.[generation]` (4-bit LLM answering, GPU), `.[agent]` (LangGraph search agent), `.[api]`.
 GPU experiments run on Kaggle from GitHub Actions; see [docs/KAGGLE.md](docs/KAGGLE.md).
 
 ## Project layout
 
 ```text
-src/vi_rag_agent/   library: data loading, BM25, dense retrieval, RRF fusion, metrics, QA scoring, generation
+src/vi_rag_agent/   library: data, BM25, dense retrieval, RRF fusion, metrics, QA scoring, generation, agent
 scripts/            one script per experiment (run_*.py), report tables, Kaggle job tools, release notes
 results/            JSON results of real runs (the only source of reported numbers)
 tests/              pytest suite (metrics checked against hand-computed values)
