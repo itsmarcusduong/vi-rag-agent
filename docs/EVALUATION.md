@@ -9,6 +9,24 @@ Rules fixed **before** running experiments, so results cannot be tuned after the
 |---|---|---|---|
 | UIT-ViQuAD 2.0 | HF mirror `taidng/UIT-ViQuAD2.0`; papers: Nguyen et al., COLING 2020; VLSP 2021 ViMRC | No license on the HF mirror. v1.0 is listed as CC BY-NC-SA 4.0 in the BigScience ROOTS catalogue; the UIT site was not checked. **Not fully verified.** Treated as non-commercial, share-alike, with attribution | Passages and questions downloaded at run time; never committed |
 
+
+### Models (license as found on the Hugging Face model card, read 2026-12-03)
+Recorded late: these models were used from M3 (encoders), M4 (rerankers) and M5 (LLMs) on without a
+license entry. The `sha` is the repository head on 2026-12-03. For the M5 LLMs it is probably the
+revision that was loaded (each repository was last modified before the 2026-12-01 run), but the run did
+not record it [INFERENCE].
+
+| Model | Used in | License (as found) | Head `sha` on 2026-12-03 |
+|---|---|---|---|
+| `intfloat/multilingual-e5-base` | M3+, selected retriever (ADR-0003) | MIT (tag) | `d128750` |
+| `bkai-foundation-models/vietnamese-bi-encoder` | M3 candidate | Apache-2.0 | `84f9d9a` |
+| `keepitreal/vietnamese-sbert` | M3 candidate | **none stated** (no license tag or field); used for evaluation only, not redistributed | `a9467ef` |
+| `cross-encoder/ms-marco-MiniLM-L6-v2` | M4 candidate | Apache-2.0 | `233902d` |
+| `BAAI/bge-reranker-v2-m3` | M4 candidate | Apache-2.0 | `953dc6f` |
+| `Qwen/Qwen3.5-4B` | M5 candidate | Apache-2.0 | `851bf6e` |
+| `google/gemma-4-E4B-it` | M5 candidate | Apache-2.0 (tag; card links the Gemma 4 license page, not read) | `4ecc2ba` |
+| `Qwen/Qwen3.5-9B` | M5 selected reader (ADR-0007) | Apache-2.0 | `c202236` |
+
 ### Retrieval benchmark built from UIT-ViQuAD 2.0 (M2)
 - Corpus: unique passages from train, validation and test (exact NFC text dedup, SHA-1 based IDs).
 - Queries: validation and test questions. Gold: the passage the question was written on (binary).

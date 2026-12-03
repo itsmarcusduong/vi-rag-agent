@@ -3,25 +3,31 @@
 Vietnamese retrieval-augmented generation (RAG) and agentic question answering, built so that every
 claim comes with a measurement.
 
-> **Status: v0.4.0 released; M5 (answer generation) results are in, v0.5.0 release pending.** BM25,
-> dense (FAISS) and hybrid (RRF) retrieval, a reranking study and an end-to-end answer-generation study
-> are measured. Numbers below are filled in only from real runs committed under `results/` (see
+> **Status: v0.5.0 released (M5, answer generation); next: M5.1 agent.** BM25, dense (FAISS) and
+> hybrid (RRF) retrieval, a reranking study and an end-to-end answer-generation study are measured.
+> Numbers below are filled in only from real runs committed under `results/` (see
 > [docs/EVALUATION.md](docs/EVALUATION.md)).
 
 ## Goals
 
 - Measure retrieval honestly: recall@k, MRR and nDCG@k on a held-out Vietnamese question set.
-- Compare BM25, dense (Vietnamese SBERT + FAISS), hybrid (reciprocal rank fusion) and cross-encoder reranking.
+- Compare BM25, dense (multilingual and Vietnamese encoders + FAISS), hybrid (reciprocal rank fusion) and cross-encoder reranking.
+- Measure answers end to end (EM/F1 with confidence intervals), not only retrieval.
 - Add a tool-using agent (LangGraph) and evaluate whether it beats plain RAG, including latency and cost.
 - Ship it: FastAPI service, Docker image, CI, reproducible configs.
 
-## Planned architecture
+## Architecture
+
+Current system (measured, v0.5.0):
 
 ```text
-question ──► query rewrite ──► retriever ──► reranker ──► LLM (OpenAI-compatible) ──► answer + sources
-                               BM25 | dense | hybrid       cross-encoder              ▲
-                                                                                      └── agent (LangGraph): tools, routing
+question ──► BM25 ─┐
+                   ├─ RRF (k = 10) ──► top-3 passages ──► Qwen3.5-9B, 4-bit (local, transformers) ──► answer
+question ──► e5 ───┘   ADR-0003                            ADR-0007
 ```
+
+Planned: a tool-using agent compared with this plain RAG pipeline (M5.1), then a FastAPI service and
+Docker image (M6). A cross-encoder reranker was measured and not adopted (ADR-0005).
 
 ## Results
 
@@ -111,7 +117,7 @@ GPU experiments run on Kaggle from GitHub Actions; see [docs/KAGGLE.md](docs/KAG
 
 ```text
 src/vi_rag_agent/   library: data loading, BM25, dense retrieval, RRF fusion, metrics, QA scoring, generation
-scripts/            one script per experiment (run_*.py), Kaggle job builder, release notes
+scripts/            one script per experiment (run_*.py), report tables, Kaggle job tools, release notes
 results/            JSON results of real runs (the only source of reported numbers)
 tests/              pytest suite (metrics checked against hand-computed values)
 docs/               evaluation protocol, experiment protocols, ADRs, milestone reports
@@ -127,7 +133,8 @@ releases are tagged with semantic versions (`v0.N.0` per milestone, `v1.0.0` whe
 
 ## Data and licenses
 
-Corpus and evaluation data will be public datasets only. Each dataset's license is recorded in
-[docs/EVALUATION.md](docs/EVALUATION.md) before it is used. Code in this repository is MIT licensed.
+Only public datasets and models are used. Their licenses, as found on the source pages, are recorded
+in [docs/EVALUATION.md](docs/EVALUATION.md); UIT-ViQuAD 2.0 is treated as non-commercial (not fully
+verified) and is downloaded at run time, never committed. Code in this repository is MIT licensed.
 Parts of the design come from the author's own university coursework (Information Retrieval); nothing
 is copied from third-party repositories.
