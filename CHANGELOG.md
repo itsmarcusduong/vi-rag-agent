@@ -9,6 +9,14 @@ versioning: [SemVer](https://semver.org/).
 - M5.1 protocol `docs/protocols/m51_agent.md` (#44): plain RAG (P0), plain RAG with abstention (P1)
   and a LangGraph agent with up to 2 extra searches (A1); overall F1 with unanswerable questions,
   groundedness, blind human faithfulness check, latency limit 2x. Merged before any run.
+- M5.1 code (#44): `agent.py` (LangGraph `StateGraph`: generate -> search -> generate, at most 2
+  searches and 4 LLM calls), SQuAD 2.0-style `overall_scores`, `grounded` and `is_abstention` in `qa.py`,
+  P1 and agent prompts in `generation.py`, `scripts/run_agent.py` (two reproduction gates, per-question
+  predictions saved, model revision read from the HF snapshot path) and the `m51_agent` Kaggle job.
+
+### Changed
+- `agent` extra pinned to `langgraph==1.2.25` (#44); `heldout_pool` can return unanswerable questions.
+- CI installs the `agent` extra so the agent tests run instead of being skipped (#44).
 
 ## [0.5.0] - 2026-12-03
 

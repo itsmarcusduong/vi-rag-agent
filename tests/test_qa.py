@@ -48,3 +48,35 @@ def test_f1_uses_token_multiplicity_on_both_sides():
 def test_scores_use_the_best_gold_not_the_first():
     assert f1_score("Hà Nội", ["Hải Phòng", "Hà Nội"]) == 1.0
     assert exact_match("Hà Nội", ["Hải Phòng", "Hà Nội"]) == 1.0
+
+
+def test_overall_scores_squad2_rules():
+    from vi_rag_agent.qa import overall_scores
+
+    # unanswerable: 1 only for an abstention
+    assert overall_scores("Không có câu trả lời.", []) == {"em": 1.0, "f1": 1.0, "abstained": True}
+    assert overall_scores("Hà Nội", []) == {"em": 0.0, "f1": 0.0, "abstained": False}
+    # answerable: abstaining scores 0, otherwise normal EM/F1 (P = 2/4, R = 2/2, F1 = 2/3)
+    assert overall_scores("không có câu trả lời", ["Hà Nội"])["f1"] == 0.0
+    s = overall_scores("thành phố Hà Nội", ["Hà Nội"])
+    assert s["em"] == 0.0 and abs(s["f1"] - 2 / 3) < 1e-12 and not s["abstained"]
+
+
+def test_is_abstention_is_exact_after_normalisation():
+    from vi_rag_agent.qa import is_abstention
+
+    assert is_abstention("  KHÔNG có câu trả lời! ")
+    assert not is_abstention("có câu trả lời")
+    assert not is_abstention("không có câu trả lời cho câu này")
+
+
+def test_grounded():
+    from vi_rag_agent.qa import grounded
+
+    passages = ["Thủ đô của Việt Nam là Hà Nội.", "Huế là cố đô."]
+    assert grounded("hà nội", passages) is True
+    assert grounded("Hà Nội, Việt Nam", passages) is False
+    assert grounded("Nội", passages) is True  # whole-token match inside the context
+    assert grounded("ội", passages) is False  # not a partial token
+    assert grounded("", passages) is False
+    assert grounded("không có câu trả lời", passages) is None

@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from vi_rag_agent.generation import (
     MAX_PASSAGE_CHARS,
     SYSTEM_CLOSED,
@@ -34,3 +36,38 @@ def test_clean_answer():
     assert clean_answer('\n Trả lời: "Hà Nội"\nGiải thích thêm') == "Hà Nội"
     assert clean_answer("   ") == ""
     assert clean_answer("“Sông Hồng”") == "Sông Hồng"
+
+
+def _protocol_quote(path, header):
+    lines = Path(path).read_text(encoding="utf-8").splitlines()
+    i = next(n for n, line in enumerate(lines) if line.startswith(header)) + 1
+    out = []
+    while i < len(lines) and lines[i].startswith(">"):
+        out.append(lines[i][1:].strip())
+        i += 1
+    return " ".join(out)
+
+
+def test_m51_prompts_equal_the_protocol_text():
+    from vi_rag_agent.generation import SYSTEM_AGENT, SYSTEM_RAG_ABSTAIN
+
+    proto = Path(__file__).parents[1] / "docs" / "protocols" / "m51_agent.md"
+    assert _protocol_quote(proto, "**P1 system prompt**") == SYSTEM_RAG_ABSTAIN
+    assert _protocol_quote(proto, "**A1 system prompt:**") == SYSTEM_AGENT
+
+
+def test_build_messages_with_custom_system():
+    from vi_rag_agent.generation import SYSTEM_RAG_ABSTAIN, build_messages
+
+    msgs = build_messages("Q?", ["p"], system=SYSTEM_RAG_ABSTAIN)
+    assert msgs[0]["content"] == SYSTEM_RAG_ABSTAIN and "[1] p" in msgs[1]["content"]
+
+
+def test_revision_from_path():
+    from vi_rag_agent.generation import revision_from_path
+
+    path = "/root/.cache/huggingface/hub/models--Qwen--Qwen3.5-9B/snapshots/c202236/config.json"
+    assert revision_from_path(path) == "c202236"
+    assert revision_from_path("C:\\hf\\snapshots\\abc\\config.json") == "abc"
+    assert revision_from_path("/some/local/dir/config.json") is None
+    assert revision_from_path(None) is None

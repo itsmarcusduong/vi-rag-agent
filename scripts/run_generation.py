@@ -94,12 +94,19 @@ def sample_ids(ids: list[str], n: int, rng: np.random.Generator) -> list[str]:
     return sorted(ids[i] for i in rng.choice(len(ids), size=n, replace=False))
 
 
-def heldout_pool(bench, golds: dict) -> tuple[list[str], int]:
-    """Answerable train questions with gold answers whose article has no validation/test passage."""
+def heldout_pool(bench, golds: dict, answerable: bool = True) -> tuple[list[str], int]:
+    """Train questions whose article has no validation/test passage (ADR-0006).
+
+    Answerable questions must have gold answers; ``answerable=False`` returns unanswerable ones
+    (M5.1). The second value is the number of train articles excluded.
+    """
     touched = {bench.titles[d] for d, splits in bench.passage_splits.items() if splits - {"train"}}
-    train_q, train_rel = bench.subset("train", True)
+    train_q, train_rel = bench.subset("train", answerable)
     pool = [
-        q for q in train_q if golds.get(q) and bench.titles[next(iter(train_rel[q]))] not in touched
+        q
+        for q in train_q
+        if (golds.get(q) or not answerable)
+        and bench.titles[next(iter(train_rel[q]))] not in touched
     ]
     train_articles = {bench.titles[next(iter(r))] for r in train_rel.values()}
     return sorted(pool), len(train_articles & touched)

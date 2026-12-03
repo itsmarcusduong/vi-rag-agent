@@ -63,6 +63,7 @@ def test_every_experiment_script_is_registered():
         "scripts/run_ablation_m3.py",
         "scripts/run_rerank.py",
         "scripts/run_generation.py",
+        "scripts/run_agent.py",
     }
     missing = {s for s in gpu_scripts if (root / s).exists()} - registered
     assert not missing, f"not registered as Kaggle jobs: {sorted(missing)}"

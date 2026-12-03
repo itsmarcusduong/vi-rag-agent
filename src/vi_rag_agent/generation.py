@@ -1,6 +1,6 @@
-"""Prompting and answer generation for RAG QA (M5, docs/protocols/m5_generation.md).
+"""Prompting and answer generation for RAG QA (M5 and M5.1 protocols in docs/protocols/).
 
-The prompts are fixed by the protocol; changing them means a new protocol. ``HFGenerator`` loads an
+The prompts are fixed by the protocols; changing them means a new protocol. ``HFGenerator`` loads an
 open-weight chat model in 4-bit NF4 and decodes greedily with thinking disabled.
 """
 
@@ -14,23 +14,54 @@ SYSTEM_RAG = (
     "Trả lời bằng một cụm từ ngắn, trích nguyên văn từ đoạn văn nếu có thể, không giải thích."
 )
 SYSTEM_CLOSED = "Bạn là trợ lý hỏi đáp tiếng Việt. Trả lời bằng một cụm từ ngắn, không giải thích."
+# M5.1 (docs/protocols/m51_agent.md)
+ABSTAIN_ANSWER = "không có câu trả lời"
+SYSTEM_RAG_ABSTAIN = (
+    SYSTEM_RAG + " Nếu các đoạn văn không chứa câu trả lời, chỉ trả lời: " + ABSTAIN_ANSWER
+)
+SYSTEM_AGENT = (
+    "Bạn là trợ lý hỏi đáp tiếng Việt. Chỉ dùng thông tin trong các đoạn văn được cung cấp. "
+    'Nếu các đoạn văn chứa câu trả lời, viết đúng một dòng "TRẢ LỜI: <cụm từ ngắn, trích nguyên '
+    'văn nếu có thể>". Nếu chưa đủ thông tin, viết đúng một dòng "TÌM: <truy vấn tìm kiếm mới>" '
+    "để tìm thêm đoạn văn (tối đa 2 lần). Nếu vẫn không có câu trả lời, viết "
+    '"TRẢ LỜI: không có câu trả lời". Không giải thích.'
+)
 MAX_PASSAGE_CHARS = 1200
 MAX_NEW_TOKENS = 48
 
 
-def build_messages(question: str, passages: Sequence[str] | None) -> list[dict]:
+def format_passages(passages: Sequence[str], start: int = 1) -> str:
+    """Numbered passages, each truncated to MAX_PASSAGE_CHARS."""
+    blocks = [f"[{i}] {p[:MAX_PASSAGE_CHARS]}" for i, p in enumerate(passages, start=start)]
+    return "\n\n".join(blocks)
+
+
+def build_messages(
+    question: str, passages: Sequence[str] | None, system: str = SYSTEM_RAG
+) -> list[dict]:
     """Chat messages for one question; ``passages=None`` means closed-book."""
     if passages is None:
         return [
             {"role": "system", "content": SYSTEM_CLOSED},
             {"role": "user", "content": f"Câu hỏi: {question}\nTrả lời:"},
         ]
-    blocks = [f"[{i}] {p[:MAX_PASSAGE_CHARS]}" for i, p in enumerate(passages, start=1)]
-    context = "\n\n".join(blocks)
+    context = format_passages(passages)
     return [
-        {"role": "system", "content": SYSTEM_RAG},
+        {"role": "system", "content": system},
         {"role": "user", "content": f"Đoạn văn:\n{context}\n\nCâu hỏi: {question}\nTrả lời:"},
     ]
+
+
+def revision_from_path(path: str | None) -> str | None:
+    """Commit hash from a Hugging Face cache path ``.../snapshots/<sha>/<file>``."""
+    if not path:
+        return None
+    parts = str(path).replace("\\", "/").split("/")
+    if "snapshots" in parts:
+        i = parts.index("snapshots")
+        if i + 1 < len(parts) and parts[i + 1]:
+            return parts[i + 1]
+    return None
 
 
 def clean_answer(text: str) -> str:
@@ -73,7 +104,12 @@ class HFGenerator:  # pragma: no cover - needs a GPU and model weights
         )
         self.model.eval()
         self.load_s = time.perf_counter() - t0
-        self.revision = getattr(self.model.config, "_commit_hash", None)
+        # M5 recorded null here; read the snapshot directory the weights were loaded from instead.
+        from transformers.utils import cached_file
+
+        self.revision = revision_from_path(cached_file(model_name, "config.json")) or getattr(
+            self.model.config, "_commit_hash", None
+        )
 
     def _render(self, messages: list[dict]) -> str:
         parts = [
@@ -84,7 +120,9 @@ class HFGenerator:  # pragma: no cover - needs a GPU and model weights
             parts, add_generation_prompt=True, tokenize=False, enable_thinking=False
         )
 
-    def generate(self, batch_messages: list[list[dict]]) -> tuple[list[str], list[int]]:
+    def generate(
+        self, batch_messages: list[list[dict]], max_new_tokens: int = MAX_NEW_TOKENS
+    ) -> tuple[list[str], list[int]]:
         """Answers (raw text) and generated token counts, in input order."""
         import torch
 
@@ -98,7 +136,7 @@ class HFGenerator:  # pragma: no cover - needs a GPU and model weights
             with torch.inference_mode():
                 out = self.model.generate(
                     **enc,
-                    max_new_tokens=MAX_NEW_TOKENS,
+                    max_new_tokens=max_new_tokens,
                     do_sample=False,
                     pad_token_id=self.tokenizer.pad_token_id,
                 )
