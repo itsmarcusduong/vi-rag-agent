@@ -5,6 +5,11 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- M5.1 protocol `docs/protocols/m51_agent.md` (#44): plain RAG (P0), plain RAG with abstention (P1)
+  and a LangGraph agent with up to 2 extra searches (A1); overall F1 with unanswerable questions,
+  groundedness, blind human faithfulness check, latency limit 2x. Merged before any run.
+
 ## [0.5.0] - 2026-12-03
 
 M5: answer generation with open LLMs. Report: `docs/reports/v0.5.0.md`.
