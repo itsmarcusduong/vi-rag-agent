@@ -11,6 +11,7 @@ When a release PR is merged, the release workflow links the matching report from
 | M3 Dense and hybrid retrieval | v0.3.0 | [v0.3.0.md](v0.3.0.md) | BM25 + e5-base RRF on test: MRR@10 0.776 (+0.059 [+0.053, +0.065] vs BM25) |
 | M3.1 Ablations | v0.3.1 | [v0.3.1.md](v0.3.1.md) | segmentation lifts vietnamese-sbert MRR@10 0.420 -> 0.510; RRF k = 10 adds +0.006 MRR on test |
 | M4 Reranking | v0.4.0 | [v0.4.0.md](v0.4.0.md) | English MS MARCO reranker hurts (ΔMRR -0.249); bge-reranker-v2-m3 +0.110 on validation but p95 1031 ms > 300 ms limit: not adopted |
+| M5 Answer generation | v0.5.0 | [v0.5.0.md](v0.5.0.md) | Qwen3.5-9B (4-bit) on hybrid top-3: held-out F1 0.705; +0.480 vs closed-book, +0.058 vs BM25 top-3 |
 
 ## Template
 

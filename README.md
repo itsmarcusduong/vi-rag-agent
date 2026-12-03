@@ -3,9 +3,9 @@
 Vietnamese retrieval-augmented generation (RAG) and agentic question answering, built so that every
 claim comes with a measurement.
 
-> **Status: v0.4.0 released; M5 (answer generation with open LLMs) in progress.** BM25, dense
-> (FAISS) and hybrid (RRF) retrieval and a reranking study are measured; answer generation is not
-> measured yet. Numbers below are filled in only from real runs committed under `results/` (see
+> **Status: v0.4.0 released; M5 (answer generation) results are in, v0.5.0 release pending.** BM25,
+> dense (FAISS) and hybrid (RRF) retrieval, a reranking study and an end-to-end answer-generation study
+> are measured. Numbers below are filled in only from real runs committed under `results/` (see
 > [docs/EVALUATION.md](docs/EVALUATION.md)).
 
 ## Goals
@@ -66,6 +66,31 @@ lower bound), and the test split marks every question as answerable.
 **Reranking (M4, [report](docs/reports/v0.4.0.md)).** On validation, the English `ms-marco-MiniLM-L6-v2` reranker
 lowers MRR@10 by 0.249; the multilingual `bge-reranker-v2-m3` raises it by 0.110 (to 0.915) but takes
 1031 ms (p95) per question on a T4, above the pre-registered 300 ms limit, so no reranker is used for now.
+
+**Answer generation (M5, [report](docs/reports/v0.5.0.md), [ADR-0007](docs/decisions/ADR-0007-m5-answering-configuration.md)).**
+Three free open LLMs in 4-bit on a Kaggle T4, scored with SQuAD-style EM/F1 on Vietnamese syllables;
+95% CIs from a paired bootstrap over passages. The model and the number of passages were chosen on 1,000
+validation questions. The decision was checked once on 2,000 held-out train questions, because the public
+test split has no gold answers ([ADR-0006](docs/decisions/ADR-0006-m5-heldout-from-train.md)). Numbers
+are copied from [`results/m5_generation.json`](results/m5_generation.json).
+
+| Validation (1,000), hybrid top-3 | EM | F1 [95% CI] | closed-book F1 |
+|---|---|---|---|
+| Qwen3.5-9B (selected) | 0.533 | 0.762 [0.740, 0.786] | 0.210 |
+| Qwen3.5-4B | 0.484 | 0.742 [0.720, 0.766] | 0.152 |
+| Gemma 4 E4B-it | 0.413 | 0.680 [0.654, 0.706] | 0.128 |
+
+| Held-out (2,000), Qwen3.5-9B | EM | F1 [95% CI] | ΔF1 vs hybrid top-3 [95% CI] |
+|---|---|---|---|
+| hybrid top-3 (selected) | 0.436 | 0.705 [0.689, 0.720] | reference |
+| BM25 top-3 | 0.391 | 0.647 [0.629, 0.664] | -0.058 [-0.071, -0.045] |
+| closed-book | 0.054 | 0.225 [0.212, 0.238] | -0.480 [-0.498, -0.461] |
+
+Findings: retrieval is what makes the answers work (+0.48 F1 over answering from memory). The hybrid
+retriever's M3 advantage holds once answers are scored. Three passages tie five and beat one. With the
+gold passage alone (validation), F1 reaches 0.865, which bounds what better retrieval could add. Cost:
+about 1.5 s per question and 11.2 GB of GPU memory on a T4, too large for a 4 GB local GPU (M6 will decide
+serving).
 
 ## Quick start (development)
 

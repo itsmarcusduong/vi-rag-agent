@@ -1,0 +1,31 @@
+"""Report tables must be exactly what the report scripts print from the results files."""
+
+import importlib.util
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).parents[1]
+_spec = importlib.util.spec_from_file_location("report_m5", ROOT / "scripts" / "report_m5.py")
+report_m5 = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(report_m5)
+
+
+def test_m5_report_tables_match_results():
+    results = json.loads((ROOT / "results" / "m5_generation.json").read_text(encoding="utf-8"))
+    report = (ROOT / "docs" / "reports" / "v0.5.0.md").read_text(encoding="utf-8")
+    for table in report_m5.tables(results):
+        assert table in report
+
+
+def test_m5_tables_change_when_results_change():
+    results = json.loads((ROOT / "results" / "m5_generation.json").read_text(encoding="utf-8"))
+    report = (ROOT / "docs" / "reports" / "v0.5.0.md").read_text(encoding="utf-8")
+    results["heldout"]["hybrid_top3"]["f1"] += 0.01
+    assert any(table not in report for table in report_m5.tables(results))
+
+
+def test_m5_readme_tables_match_results():
+    results = json.loads((ROOT / "results" / "m5_generation.json").read_text(encoding="utf-8"))
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for table in report_m5.readme_tables(results):
+        assert table in readme
