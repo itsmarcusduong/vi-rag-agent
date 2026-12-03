@@ -10,6 +10,10 @@ versioning: [SemVer](https://semver.org/).
   articles that share no passage with validation or test (protocol Amendment 1).
 
 ### Added
+- `kaggle-collect` workflow (#38): hourly, and on demand, commits the output of `kaggle/<job>` kernels
+  that completed after the `kaggle` workflow stopped waiting (for example after a manual
+  "Save & Run All" on Kaggle). `scripts/kaggle_collect.py` checks that each result's `git_commit` is in
+  the branch before copying.
 - M5 answer generation pipeline (#29): `qa.py` (SQuAD-style EM/F1 with NFC and syllable tokens),
   `generation.py` (prompts from the protocol, 4-bit `HFGenerator`), gold answers in the benchmark,
   `paired_cluster_difference` (bootstrap over passages), `scripts/run_generation.py` and the
@@ -18,6 +22,8 @@ versioning: [SemVer](https://semver.org/).
   undocumented or a relative link is broken.
 
 ### Changed
+- `kaggle` workflow (#38): on a QUEUED timeout, prints the kernel edit URL and the manual steps in the
+  log and job summary; full git history checked out for the provenance check.
 - `run_generation.py` decides on held-out train articles instead of the answerless test split
   (#29, ADR-0006): `heldout_pool`, pool counts in the results file, unseen subset dropped.
 - Kaggle kernels copy declared outputs even when the script fails (#29); the first M5 run lost its
