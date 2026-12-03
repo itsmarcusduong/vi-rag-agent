@@ -1,0 +1,3676 @@
+{
+  "experiment": "m5_generation",
+  "issue": 29,
+  "protocol": "docs/protocols/m5_generation.md",
+  "created_utc": "2026-12-01T18:32:46+00:00",
+  "git_commit": "765d8205e06850596288e58b6e3bbd7fbc5b33b9",
+  "package_version": "0.1.0",
+  "stage_status": {
+    "load": "OK",
+    "gate": "OK",
+    "stage_a": "OK",
+    "stage_b": "OK",
+    "heldout": "OK"
+  },
+  "failures": {},
+  "gold_answers": {
+    "validation": {
+      "answerable": 2653,
+      "with_gold": 2653
+    },
+    "heldout_pool": {
+      "train_answerable": 19238,
+      "in_pool": 16809,
+      "articles_excluded": 17
+    }
+  },
+  "samples": {
+    "seed": 0,
+    "validation": 1000,
+    "heldout": 2000,
+    "heldout_source": "train articles with no validation/test passage (ADR-0006)",
+    "validation_passages": 487
+  },
+  "dataset": {
+    "hf_id": "taidng/UIT-ViQuAD2.0",
+    "n_passages": 5317,
+    "n_titles": 184,
+    "passages_in_more_than_one_split": 582,
+    "splits": {
+      "train": {
+        "questions": 28454,
+        "answerable": 19238,
+        "unanswerable": 9216,
+        "passages": 4101
+      },
+      "validation": {
+        "questions": 3814,
+        "answerable": 2653,
+        "unanswerable": 1161,
+        "passages": 557
+      },
+      "test": {
+        "questions": 7301,
+        "answerable": 7301,
+        "unanswerable": 0,
+        "passages": 1241
+      }
+    }
+  },
+  "first_stage": {
+    "e5": {
+      "passages_truncated": 0.0079,
+      "encode_passages_s": 73.4,
+      "encode_queries_s": 7.1,
+      "embedding_dim": 768,
+      "max_seq_length": 512
+    },
+    "rrf_k": 10
+  },
+  "reproduction_gate": {
+    "target_mrr@10": 0.8054,
+    "reproduced_mrr@10": 0.8054
+  },
+  "stage_a": {
+    "L1/closed_book": {
+      "n": 1000,
+      "em": 0.029,
+      "em_ci95": [
+        0.0184,
+        0.0407
+      ],
+      "f1": 0.1517,
+      "f1_ci95": [
+        0.1365,
+        0.1681
+      ],
+      "mean_generated_tokens": 10.26,
+      "questions_per_second": 3.27,
+      "peak_gpu_gb": 5.37,
+      "examples": [
+        {
+          "qid": "validation:0001-0001-0001",
+          "gold": [
+            "trở thành một trong những trung tâm văn hóa của thế giới, thủ đô của nghệ thuật và giải trí"
+          ],
+          "pred": "Thành lập thành phố Paris mới."
+        },
+        {
+          "qid": "validation:0001-0001-0006",
+          "gold": [
+            "thế kỷ 10"
+          ],
+          "pred": "Thời cổ đại."
+        },
+        {
+          "qid": "validation:0001-0002-0002",
+          "gold": [
+            "Sự nhộn nhịp, các công trình kiến trúc và không khí nghệ sĩ"
+          ],
+          "pred": "Du lịch và trải nghiệm văn hóa."
+        },
+        {
+          "qid": "validation:0001-0002-0006",
+          "gold": [
+            "Là nơi đặt trụ sở chính của các tổ chức quốc tế như OECD, UNESCO... cộng với những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch",
+            "nơi đặt trụ sở chính của các tổ chức quốc tế như OECD, UNESCO... cộng với những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch"
+          ],
+          "pred": "Vị trí địa lý chiến lược."
+        },
+        {
+          "qid": "validation:0001-0002-0008",
+          "gold": [
+            "New York, Luân Đôn và Tokyo"
+          ],
+          "pred": "Tokyo"
+        },
+        {
+          "qid": "validation:0001-0003-0001",
+          "gold": [
+            "nhiều tệ nạn"
+          ],
+          "pred": "Đốt nến"
+        },
+        {
+          "qid": "validation:0001-0003-0002",
+          "gold": [
+            "The City of Lights",
+            "Thành phố ánh sáng"
+          ],
+          "pred": "City of Light"
+        },
+        {
+          "qid": "validation:0001-0003-0003",
+          "gold": [
+            "cuối thế kỷ 17, trung tướng cảnh sát đầu tiên của Paris Gabriel Nicolas de La Reynie ra lệnh thắp sáng những khu vực công cộng nhiều tệ nạn của thành phố"
+          ],
+          "pred": "Sự phát triển của ngành công nghiệp đèn điện."
+        },
+        {
+          "qid": "validation:0001-0003-0005",
+          "gold": [
+            "Kinh đô ánh sáng"
+          ],
+          "pred": "Thành phố Ánh sáng"
+        },
+        {
+          "qid": "validation:0001-0005-0003",
+          "gold": [
+            "Pantruche"
+          ],
+          "pred": "Pháp."
+        },
+        {
+          "qid": "validation:0001-0007-0005",
+          "gold": [
+            "bức tường thành Thiers"
+          ],
+          "pred": "Đường sắt."
+        },
+        {
+          "qid": "validation:0001-0008-0001",
+          "gold": [
+            "cổ sinh vật học và giải phẫu so sánh của Georges Cuvier"
+          ],
+          "pred": "Thuyết địa chất Paris."
+        },
+        {
+          "qid": "validation:0001-0008-0002",
+          "gold": [
+            "sự tạo thành của dãy Alps"
+          ],
+          "pred": "Núi Eifel."
+        },
+        {
+          "qid": "validation:0001-0008-0005",
+          "gold": [
+            "Bồn Paris"
+          ],
+          "pred": "Đầu thế kỷ 19."
+        },
+        {
+          "qid": "validation:0001-0008-0009",
+          "gold": [
+            "bồn Paris bị đóng lại, chỉ còn mở ra phía biển Manche và Đại Tây Dương",
+            "sự tạo thành của dãy Alps, bồn Paris bị đóng lại"
+          ],
+          "pred": "Thời kỳ Đệ Tứ."
+        },
+        {
+          "qid": "validation:0001-0009-0006",
+          "gold": [
+            "thế kỷ 14"
+          ],
+          "pred": "Năm 2015"
+        },
+        {
+          "qid": "validation:0001-0010-0004",
+          "gold": [
+            "Saint-Martin"
+          ],
+          "pred": "Sông Marne."
+        },
+        {
+          "qid": "validation:0001-0011-0006",
+          "gold": [
+            "đại dương",
+            "Ảnh hưởng của đại dương"
+          ],
+          "pred": "Vị trí địa lý và dòng hải lưu Bắc Đại Tây Dương."
+        },
+        {
+          "qid": "validation:0001-0012-0002",
+          "gold": [
+            "thế kỷ 17",
+            "thời kỳ Belle Époque"
+          ],
+          "pred": "Thời kỳ Phục Hưng."
+        },
+        {
+          "qid": "validation:0001-0012-0004",
+          "gold": [
+            "thế kỷ 1"
+          ],
+          "pred": "Năm 52 TCN."
+        },
+        {
+          "qid": "validation:0001-0012-0006",
+          "gold": [
+            "người Parisii",
+            "người Parisii thuộc bộ tộc Gaulois"
+          ],
+          "pred": "Người Gaul."
+        },
+        {
+          "qid": "validation:0001-0013-0003",
+          "gold": [
+            "khoảng năm 4.000 đến 3.800 trước Công Nguyên",
+            "đầu thời kỳ Đồ đá mới, khoảng năm 4.000 đến 3.800 trước Công Nguyên"
+          ],
+          "pred": "Thời kỳ Đồ đá mới."
+        },
+        {
+          "qid": "validation:0001-0014-0001",
+          "gold": [
+            "Hippodamos",
+            "kiểu Hippodamos"
+          ],
+          "pred": "Không có thông tin lịch sử về Lutetia trong thế kỷ đầu sau Công nguyên."
+        },
+        {
+          "qid": "validation:0001-0014-0004",
+          "gold": [
+            "Thánh Geneviève"
+          ],
+          "pred": "Jean de La Marck"
+        },
+        {
+          "qid": "validation:0001-0017-0002",
+          "gold": [
+            "thương mại và tài chính"
+          ],
+          "pred": "Thương nghiệp"
+        },
+        {
+          "qid": "validation:0001-0017-0003",
+          "gold": [
+            "nhà thờ Đức Bà",
+            "nhà thờ Đức Bà trên đảo Île de la Cité"
+          ],
+          "pred": "Đền Thờ Đức Mẹ."
+        },
+        {
+          "qid": "validation:0001-0017-0006",
+          "gold": [
+            "giáo dục"
+          ],
+          "pred": "Thương nghiệp"
+        },
+        {
+          "qid": "validation:0001-0018-0003",
+          "gold": [
+            "quan thái thú Étienne Marcel",
+            "Étienne Marcel"
+          ],
+          "pred": "Nguyễn Trãi"
+        },
+        {
+          "qid": "validation:0001-0018-0004",
+          "gold": [
+            "dễ dàng thoát khi có binh biến",
+            "nơi dễ dàng thoát khi có binh biến"
+          ],
+          "pred": "Để gặp Charles V."
+        },
+        {
+          "qid": "validation:0001-0019-0002",
+          "gold": [
+            "Giáo hội Pháp"
+          ],
+          "pred": "Nhà Plantagenet"
+        }
+      ]
+    },
+    "L1/hybrid_top3": {
+      "n": 1000,
+      "em": 0.484,
+      "em_ci95": [
+        0.4541,
+        0.5151
+      ],
+      "f1": 0.7424,
+      "f1_ci95": [
+        0.72,
+        0.7659
+      ],
+      "mean_generated_tokens": 16.51,
+      "questions_per_second": 0.959,
+      "peak_gpu_gb": 7.51,
+      "examples": [
+        {
+          "qid": "validation:0001-0001-0001",
+          "gold": [
+            "trở thành một trong những trung tâm văn hóa của thế giới, thủ đô của nghệ thuật và giải trí"
+          ],
+          "pred": "Paris trở thành trung tâm văn hóa của cả châu Âu."
+        },
+        {
+          "qid": "validation:0001-0001-0006",
+          "gold": [
+            "thế kỷ 10"
+          ],
+          "pred": "Vào thế kỷ 10"
+        },
+        {
+          "qid": "validation:0001-0002-0002",
+          "gold": [
+            "Sự nhộn nhịp, các công trình kiến trúc và không khí nghệ sĩ"
+          ],
+          "pred": "Vì Paris là nơi sản sinh và được tìm đến của rất nhiều nhân vật nổi tiếng cũng như các trào lưu tư tưởng, nghệ thuật."
+        },
+        {
+          "qid": "validation:0001-0002-0006",
+          "gold": [
+            "Là nơi đặt trụ sở chính của các tổ chức quốc tế như OECD, UNESCO... cộng với những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch",
+            "nơi đặt trụ sở chính của các tổ chức quốc tế như OECD, UNESCO... cộng với những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch"
+          ],
+          "pred": "Là nơi đặt trụ sở chính của các tổ chức quốc tế như OECD, UNESCO... cộng với những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch."
+        },
+        {
+          "qid": "validation:0001-0002-0008",
+          "gold": [
+            "New York, Luân Đôn và Tokyo"
+          ],
+          "pred": "New York, Luân Đôn và Tokyo"
+        },
+        {
+          "qid": "validation:0001-0003-0001",
+          "gold": [
+            "nhiều tệ nạn"
+          ],
+          "pred": "nhiều tệ nạn"
+        },
+        {
+          "qid": "validation:0001-0003-0002",
+          "gold": [
+            "The City of Lights",
+            "Thành phố ánh sáng"
+          ],
+          "pred": "Thành phố ánh sáng"
+        },
+        {
+          "qid": "validation:0001-0003-0003",
+          "gold": [
+            "cuối thế kỷ 17, trung tướng cảnh sát đầu tiên của Paris Gabriel Nicolas de La Reynie ra lệnh thắp sáng những khu vực công cộng nhiều tệ nạn của thành phố"
+          ],
+          "pred": "cuối thế kỷ 17, trung tướng cảnh sát đầu tiên của Paris Gabriel Nicolas de La Reynie ra lệnh thắp sáng những khu vực công cộng nhiều tệ nạn của thành phố."
+        },
+        {
+          "qid": "validation:0001-0003-0005",
+          "gold": [
+            "Kinh đô ánh sáng"
+          ],
+          "pred": "Kinh đô ánh sáng, Paname, Parigot"
+        },
+        {
+          "qid": "validation:0001-0005-0003",
+          "gold": [
+            "Pantruche"
+          ],
+          "pred": "Kinh đô ánh sáng, Thành phố của tình yêu"
+        },
+        {
+          "qid": "validation:0001-0007-0005",
+          "gold": [
+            "bức tường thành Thiers"
+          ],
+          "pred": "bức tường thành Thiers"
+        },
+        {
+          "qid": "validation:0001-0008-0001",
+          "gold": [
+            "cổ sinh vật học và giải phẫu so sánh của Georges Cuvier"
+          ],
+          "pred": "cổ sinh vật học và giải phẫu so sánh"
+        },
+        {
+          "qid": "validation:0001-0008-0002",
+          "gold": [
+            "sự tạo thành của dãy Alps"
+          ],
+          "pred": "Với sự tạo thành của dãy Alps"
+        },
+        {
+          "qid": "validation:0001-0008-0005",
+          "gold": [
+            "Bồn Paris"
+          ],
+          "pred": "miền Bắc Việt Nam"
+        },
+        {
+          "qid": "validation:0001-0008-0009",
+          "gold": [
+            "bồn Paris bị đóng lại, chỉ còn mở ra phía biển Manche và Đại Tây Dương",
+            "sự tạo thành của dãy Alps, bồn Paris bị đóng lại"
+          ],
+          "pred": "Với sự tạo thành của dãy Alps"
+        },
+        {
+          "qid": "validation:0001-0009-0006",
+          "gold": [
+            "thế kỷ 14"
+          ],
+          "pred": "Thế kỷ 14"
+        },
+        {
+          "qid": "validation:0001-0010-0004",
+          "gold": [
+            "Saint-Martin"
+          ],
+          "pred": "Kênh Saint-Martin"
+        },
+        {
+          "qid": "validation:0001-0011-0006",
+          "gold": [
+            "đại dương",
+            "Ảnh hưởng của đại dương"
+          ],
+          "pred": "Ảnh hưởng của đại dương chiếm ưu thế"
+        },
+        {
+          "qid": "validation:0001-0012-0002",
+          "gold": [
+            "thế kỷ 17",
+            "thời kỳ Belle Époque"
+          ],
+          "pred": "Không có thông tin nào trong các đoạn văn được cung cấp cho thấy Paris từng trở thành nơi thịnh vượng nhất châu Âu."
+        },
+        {
+          "qid": "validation:0001-0012-0004",
+          "gold": [
+            "thế kỷ 1"
+          ],
+          "pred": "Thế kỷ 1"
+        },
+        {
+          "qid": "validation:0001-0012-0006",
+          "gold": [
+            "người Parisii",
+            "người Parisii thuộc bộ tộc Gaulois"
+          ],
+          "pred": "Không có thông tin nào trong các đoạn văn được cung cấp về những người dân đầu tiên sống ở Paris."
+        },
+        {
+          "qid": "validation:0001-0013-0003",
+          "gold": [
+            "khoảng năm 4.000 đến 3.800 trước Công Nguyên",
+            "đầu thời kỳ Đồ đá mới, khoảng năm 4.000 đến 3.800 trước Công Nguyên"
+          ],
+          "pred": "Khoảng năm 2500 TCN."
+        },
+        {
+          "qid": "validation:0001-0014-0001",
+          "gold": [
+            "Hippodamos",
+            "kiểu Hippodamos"
+          ],
+          "pred": "Một thành phố La Mã được xây dựng ở bờ trái sông Seine theo bản vẽ kiểu Hippodamos."
+        },
+        {
+          "qid": "validation:0001-0014-0004",
+          "gold": [
+            "Thánh Geneviève"
+          ],
+          "pred": "Không có ai."
+        },
+        {
+          "qid": "validation:0001-0017-0002",
+          "gold": [
+            "thương mại và tài chính"
+          ],
+          "pred": "Không có thông tin trong các đoạn văn được cung cấp."
+        },
+        {
+          "qid": "validation:0001-0017-0003",
+          "gold": [
+            "nhà thờ Đức Bà",
+            "nhà thờ Đức Bà trên đảo Île de la Cité"
+          ],
+          "pred": "Nhà thờ Đức Bà"
+        },
+        {
+          "qid": "validation:0001-0017-0006",
+          "gold": [
+            "giáo dục"
+          ],
+          "pred": "Không có thông tin nào trong các đoạn văn được cung cấp về việc bên bờ trái sông Sen phát triển mạnh về hoạt động gì vào thế kỷ XII."
+        },
+        {
+          "qid": "validation:0001-0018-0003",
+          "gold": [
+            "quan thái thú Étienne Marcel",
+            "Étienne Marcel"
+          ],
+          "pred": "Sự bất mãn của dân chúng"
+        },
+        {
+          "qid": "validation:0001-0018-0004",
+          "gold": [
+            "dễ dàng thoát khi có binh biến",
+            "nơi dễ dàng thoát khi có binh biến"
+          ],
+          "pred": "Để dễ dàng thoát khi có binh biến"
+        },
+        {
+          "qid": "validation:0001-0019-0002",
+          "gold": [
+            "Giáo hội Pháp"
+          ],
+          "pred": "Giáo hội Pháp, đặc biệt ở Paris"
+        }
+      ],
+      "paired_vs_closed_book": {
+        "em": {
+          "mean_diff": 0.455,
+          "ci95": [
+            0.4219,
+            0.4884
+          ],
+          "better": 464,
+          "worse": 9,
+          "tied": 527
+        },
+        "f1": {
+          "mean_diff": 0.5907,
+          "ci95": [
+            0.5621,
+            0.6173
+          ],
+          "better": 844,
+          "worse": 48,
+          "tied": 108
+        }
+      }
+    },
+    "L2/closed_book": {
+      "n": 1000,
+      "em": 0.025,
+      "em_ci95": [
+        0.0152,
+        0.0357
+      ],
+      "f1": 0.1276,
+      "f1_ci95": [
+        0.1123,
+        0.1431
+      ],
+      "mean_generated_tokens": 6.03,
+      "questions_per_second": 6.742,
+      "peak_gpu_gb": 9.7,
+      "examples": [
+        {
+          "qid": "validation:0001-0001-0001",
+          "gold": [
+            "trở thành một trong những trung tâm văn hóa của thế giới, thủ đô của nghệ thuật và giải trí"
+          ],
+          "pred": "Hiện đại hóa sâu rộng"
+        },
+        {
+          "qid": "validation:0001-0001-0006",
+          "gold": [
+            "thế kỷ 10"
+          ],
+          "pred": "Thời cổ đại"
+        },
+        {
+          "qid": "validation:0001-0002-0002",
+          "gold": [
+            "Sự nhộn nhịp, các công trình kiến trúc và không khí nghệ sĩ"
+          ],
+          "pred": "Du lịch, tình yêu, văn hóa"
+        },
+        {
+          "qid": "validation:0001-0002-0006",
+          "gold": [
+            "Là nơi đặt trụ sở chính của các tổ chức quốc tế như OECD, UNESCO... cộng với những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch",
+            "nơi đặt trụ sở chính của các tổ chức quốc tế như OECD, UNESCO... cộng với những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch"
+          ],
+          "pred": "Lịch sử và văn hóa"
+        },
+        {
+          "qid": "validation:0001-0002-0008",
+          "gold": [
+            "New York, Luân Đôn và Tokyo"
+          ],
+          "pred": "New York"
+        },
+        {
+          "qid": "validation:0001-0003-0001",
+          "gold": [
+            "nhiều tệ nạn"
+          ],
+          "pred": "Hoạt động tội phạm"
+        },
+        {
+          "qid": "validation:0001-0003-0002",
+          "gold": [
+            "The City of Lights",
+            "Thành phố ánh sáng"
+          ],
+          "pred": "City of Light"
+        },
+        {
+          "qid": "validation:0001-0003-0003",
+          "gold": [
+            "cuối thế kỷ 17, trung tướng cảnh sát đầu tiên của Paris Gabriel Nicolas de La Reynie ra lệnh thắp sáng những khu vực công cộng nhiều tệ nạn của thành phố"
+          ],
+          "pred": "Ánh sáng thành phố"
+        },
+        {
+          "qid": "validation:0001-0003-0005",
+          "gold": [
+            "Kinh đô ánh sáng"
+          ],
+          "pred": "Parisian"
+        },
+        {
+          "qid": "validation:0001-0005-0003",
+          "gold": [
+            "Pantruche"
+          ],
+          "pred": "La Défense"
+        },
+        {
+          "qid": "validation:0001-0007-0005",
+          "gold": [
+            "bức tường thành Thiers"
+          ],
+          "pred": "Sông Seine"
+        },
+        {
+          "qid": "validation:0001-0008-0001",
+          "gold": [
+            "cổ sinh vật học và giải phẫu so sánh của Georges Cuvier"
+          ],
+          "pred": "Thuyết kiến tạo mảng"
+        },
+        {
+          "qid": "validation:0001-0008-0002",
+          "gold": [
+            "sự tạo thành của dãy Alps"
+          ],
+          "pred": "Địa chất và thủy văn"
+        },
+        {
+          "qid": "validation:0001-0008-0005",
+          "gold": [
+            "Bồn Paris"
+          ],
+          "pred": "Anh quốc"
+        },
+        {
+          "qid": "validation:0001-0008-0009",
+          "gold": [
+            "bồn Paris bị đóng lại, chỉ còn mở ra phía biển Manche và Đại Tây Dương",
+            "sự tạo thành của dãy Alps, bồn Paris bị đóng lại"
+          ],
+          "pred": "Sự hình thành địa chất"
+        },
+        {
+          "qid": "validation:0001-0009-0006",
+          "gold": [
+            "thế kỷ 14"
+          ],
+          "pred": "Không rõ thông tin."
+        },
+        {
+          "qid": "validation:0001-0010-0004",
+          "gold": [
+            "Saint-Martin"
+          ],
+          "pred": "Seine"
+        },
+        {
+          "qid": "validation:0001-0011-0006",
+          "gold": [
+            "đại dương",
+            "Ảnh hưởng của đại dương"
+          ],
+          "pred": "Vị trí địa lý"
+        },
+        {
+          "qid": "validation:0001-0012-0002",
+          "gold": [
+            "thế kỷ 17",
+            "thời kỳ Belle Époque"
+          ],
+          "pred": "Thời kỳ hoàng kim"
+        },
+        {
+          "qid": "validation:0001-0012-0004",
+          "gold": [
+            "thế kỷ 1"
+          ],
+          "pred": "Không có sự kiện đó"
+        },
+        {
+          "qid": "validation:0001-0012-0006",
+          "gold": [
+            "người Parisii",
+            "người Parisii thuộc bộ tộc Gaulois"
+          ],
+          "pred": "Người Gaul"
+        },
+        {
+          "qid": "validation:0001-0013-0003",
+          "gold": [
+            "khoảng năm 4.000 đến 3.800 trước Công Nguyên",
+            "đầu thời kỳ Đồ đá mới, khoảng năm 4.000 đến 3.800 trước Công Nguyên"
+          ],
+          "pred": "Thời kỳ đồ đá mới"
+        },
+        {
+          "qid": "validation:0001-0014-0001",
+          "gold": [
+            "Hippodamos",
+            "kiểu Hippodamos"
+          ],
+          "pred": "Thành phố La Mã"
+        },
+        {
+          "qid": "validation:0001-0014-0004",
+          "gold": [
+            "Thánh Geneviève"
+          ],
+          "pred": "Không có thông tin này."
+        },
+        {
+          "qid": "validation:0001-0017-0002",
+          "gold": [
+            "thương mại và tài chính"
+          ],
+          "pred": "Thương mại sông nước"
+        },
+        {
+          "qid": "validation:0001-0017-0003",
+          "gold": [
+            "nhà thờ Đức Bà",
+            "nhà thờ Đức Bà trên đảo Île de la Cité"
+          ],
+          "pred": "Công giáo"
+        },
+        {
+          "qid": "validation:0001-0017-0006",
+          "gold": [
+            "giáo dục"
+          ],
+          "pred": "Thương mại sông nước"
+        },
+        {
+          "qid": "validation:0001-0018-0003",
+          "gold": [
+            "quan thái thú Étienne Marcel",
+            "Étienne Marcel"
+          ],
+          "pred": "Nhiều người"
+        },
+        {
+          "qid": "validation:0001-0018-0004",
+          "gold": [
+            "dễ dàng thoát khi có binh biến",
+            "nơi dễ dàng thoát khi có binh biến"
+          ],
+          "pred": "Nghỉ dưỡng"
+        },
+        {
+          "qid": "validation:0001-0019-0002",
+          "gold": [
+            "Giáo hội Pháp"
+          ],
+          "pred": "Các quý tộc Anh"
+        }
+      ]
+    },
+    "L2/hybrid_top3": {
+      "n": 1000,
+      "em": 0.413,
+      "em_ci95": [
+        0.3826,
+        0.444
+      ],
+      "f1": 0.68,
+      "f1_ci95": [
+        0.6543,
+        0.7058
+      ],
+      "mean_generated_tokens": 17.57,
+      "questions_per_second": 1.219,
+      "peak_gpu_gb": 11.27,
+      "examples": [
+        {
+          "qid": "validation:0001-0001-0001",
+          "gold": [
+            "trở thành một trong những trung tâm văn hóa của thế giới, thủ đô của nghệ thuật và giải trí"
+          ],
+          "pred": "trở thành một trong những trung tâm văn hóa của thế giới, thủ đô của nghệ thuật và giải trí."
+        },
+        {
+          "qid": "validation:0001-0001-0006",
+          "gold": [
+            "thế kỷ 10"
+          ],
+          "pred": "Vào thế kỷ 10"
+        },
+        {
+          "qid": "validation:0001-0002-0002",
+          "gold": [
+            "Sự nhộn nhịp, các công trình kiến trúc và không khí nghệ sĩ"
+          ],
+          "pred": "Paris là trung tâm văn hóa của cả châu Âu."
+        },
+        {
+          "qid": "validation:0001-0002-0006",
+          "gold": [
+            "Là nơi đặt trụ sở chính của các tổ chức quốc tế như OECD, UNESCO... cộng với những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch",
+            "nơi đặt trụ sở chính của các tổ chức quốc tế như OECD, UNESCO... cộng với những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch"
+          ],
+          "pred": "hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch đã khiến Paris trở thành một trong những trung tâm trung chuyển lớn nhất trên thế giới"
+        },
+        {
+          "qid": "validation:0001-0002-0008",
+          "gold": [
+            "New York, Luân Đôn và Tokyo"
+          ],
+          "pred": "New York, Luân Đôn và Tokyo"
+        },
+        {
+          "qid": "validation:0001-0003-0001",
+          "gold": [
+            "nhiều tệ nạn"
+          ],
+          "pred": "khu vực công cộng nhiều tệ nạn của thành phố."
+        },
+        {
+          "qid": "validation:0001-0003-0002",
+          "gold": [
+            "The City of Lights",
+            "Thành phố ánh sáng"
+          ],
+          "pred": "Thành phố ánh sáng"
+        },
+        {
+          "qid": "validation:0001-0003-0003",
+          "gold": [
+            "cuối thế kỷ 17, trung tướng cảnh sát đầu tiên của Paris Gabriel Nicolas de La Reynie ra lệnh thắp sáng những khu vực công cộng nhiều tệ nạn của thành phố"
+          ],
+          "pred": "cuối thế kỷ 17, trung tướng cảnh sát đầu tiên của Paris Gabriel Nicolas de La Reynie ra lệnh thắp sáng những khu vực công cộng nhiều tệ nạn của thành phố."
+        },
+        {
+          "qid": "validation:0001-0003-0005",
+          "gold": [
+            "Kinh đô ánh sáng"
+          ],
+          "pred": "Paname"
+        },
+        {
+          "qid": "validation:0001-0005-0003",
+          "gold": [
+            "Pantruche"
+          ],
+          "pred": "Kinh đô ánh sáng\" hoặc \"Thành phố của tình yêu"
+        },
+        {
+          "qid": "validation:0001-0007-0005",
+          "gold": [
+            "bức tường thành Thiers"
+          ],
+          "pred": "bức tường thành Thiers."
+        },
+        {
+          "qid": "validation:0001-0008-0001",
+          "gold": [
+            "cổ sinh vật học và giải phẫu so sánh của Georges Cuvier"
+          ],
+          "pred": "giải phẫu so sánh của Georges Cuvier."
+        },
+        {
+          "qid": "validation:0001-0008-0002",
+          "gold": [
+            "sự tạo thành của dãy Alps"
+          ],
+          "pred": "Nó báo trước cho sự hình thành lưu vực sông Loire và sông Seine."
+        },
+        {
+          "qid": "validation:0001-0008-0005",
+          "gold": [
+            "Bồn Paris"
+          ],
+          "pred": "không có thông tin"
+        },
+        {
+          "qid": "validation:0001-0008-0009",
+          "gold": [
+            "bồn Paris bị đóng lại, chỉ còn mở ra phía biển Manche và Đại Tây Dương",
+            "sự tạo thành của dãy Alps, bồn Paris bị đóng lại"
+          ],
+          "pred": "Với sự tạo thành của dãy Alps, bồn Paris bị đóng lại, chỉ còn mở ra phía biển Manche và Đại Tây Dương. Nó báo trước cho sự hình thành lưu vực sông Loire và sông Seine."
+        },
+        {
+          "qid": "validation:0001-0009-0006",
+          "gold": [
+            "thế kỷ 14"
+          ],
+          "pred": "Đá vôi được khai thác cho tới thế kỷ 14 ở tả ngạn sông Seine."
+        },
+        {
+          "qid": "validation:0001-0010-0004",
+          "gold": [
+            "Saint-Martin"
+          ],
+          "pred": "Kênh Saint-Martin chảy ngầm dưới đất cho tới phố Faubourg-du-Temple ở quảng trường Bastille rồi tiếp tục chảy lộ thiên và nối với sông Seine ở phía thượng lưu của đảo Île Saint-Louis."
+        },
+        {
+          "qid": "validation:0001-0011-0006",
+          "gold": [
+            "đại dương",
+            "Ảnh hưởng của đại dương"
+          ],
+          "pred": "Ảnh hưởng của đại dương chiếm ưu thế."
+        },
+        {
+          "qid": "validation:0001-0012-0002",
+          "gold": [
+            "thế kỷ 17",
+            "thời kỳ Belle Époque"
+          ],
+          "pred": "Từ thế kỷ 12, Paris trở thành một trong những trung tâm của châu Âu về giáo dục và nghệ thuật."
+        },
+        {
+          "qid": "validation:0001-0012-0004",
+          "gold": [
+            "thế kỷ 1"
+          ],
+          "pred": "không liên lục"
+        },
+        {
+          "qid": "validation:0001-0012-0006",
+          "gold": [
+            "người Parisii",
+            "người Parisii thuộc bộ tộc Gaulois"
+          ],
+          "pred": "không có thông tin"
+        },
+        {
+          "qid": "validation:0001-0013-0003",
+          "gold": [
+            "khoảng năm 4.000 đến 3.800 trước Công Nguyên",
+            "đầu thời kỳ Đồ đá mới, khoảng năm 4.000 đến 3.800 trước Công Nguyên"
+          ],
+          "pred": "khoảng năm 2500 TCN"
+        },
+        {
+          "qid": "validation:0001-0014-0001",
+          "gold": [
+            "Hippodamos",
+            "kiểu Hippodamos"
+          ],
+          "pred": "một thành phố La Mã được xây dựng ở bờ trái sông Seine theo bản vẽ kiểu Hippodamos."
+        },
+        {
+          "qid": "validation:0001-0014-0004",
+          "gold": [
+            "Thánh Geneviève"
+          ],
+          "pred": "Không có thông tin trong đoạn văn."
+        },
+        {
+          "qid": "validation:0001-0017-0002",
+          "gold": [
+            "thương mại và tài chính"
+          ],
+          "pred": "Không có thông tin về hoạt động phát triển bên bờ sông Sen vào thế kỉ XII."
+        },
+        {
+          "qid": "validation:0001-0017-0003",
+          "gold": [
+            "nhà thờ Đức Bà",
+            "nhà thờ Đức Bà trên đảo Île de la Cité"
+          ],
+          "pred": "Sự quan trọng của thành phố tăng lên, Paris trở thành trung tâm chính trị lẫn tôn giáo."
+        },
+        {
+          "qid": "validation:0001-0017-0006",
+          "gold": [
+            "giáo dục"
+          ],
+          "pred": "không có nhiều hiểu biết về khoảng thời gian từ thời Tiền sử cho tới thời kỳ Gaule La Mã."
+        },
+        {
+          "qid": "validation:0001-0018-0003",
+          "gold": [
+            "quan thái thú Étienne Marcel",
+            "Étienne Marcel"
+          ],
+          "pred": "Sự bất mãn của dân chúng đã nuôi tham vọng của quan thái thú Étienne Marcel gây nên chính biến lớn đầu tiên trong lịch sử Pháp vào năm 1358."
+        },
+        {
+          "qid": "validation:0001-0018-0004",
+          "gold": [
+            "dễ dàng thoát khi có binh biến",
+            "nơi dễ dàng thoát khi có binh biến"
+          ],
+          "pred": "nơi dễ dàng thoát khi có binh biến."
+        },
+        {
+          "qid": "validation:0001-0019-0002",
+          "gold": [
+            "Giáo hội Pháp"
+          ],
+          "pred": "Giáo hội Pháp, đặc biệt ở Paris"
+        }
+      ],
+      "paired_vs_closed_book": {
+        "em": {
+          "mean_diff": 0.388,
+          "ci95": [
+            0.3558,
+            0.4203
+          ],
+          "better": 401,
+          "worse": 13,
+          "tied": 586
+        },
+        "f1": {
+          "mean_diff": 0.5524,
+          "ci95": [
+            0.5208,
+            0.5827
+          ],
+          "better": 823,
+          "worse": 76,
+          "tied": 101
+        }
+      }
+    },
+    "L3/closed_book": {
+      "n": 1000,
+      "em": 0.046,
+      "em_ci95": [
+        0.033,
+        0.0598
+      ],
+      "f1": 0.2104,
+      "f1_ci95": [
+        0.1929,
+        0.2276
+      ],
+      "mean_generated_tokens": 11.95,
+      "questions_per_second": 1.894,
+      "peak_gpu_gb": 8.96,
+      "examples": [
+        {
+          "qid": "validation:0001-0001-0001",
+          "gold": [
+            "trở thành một trong những trung tâm văn hóa của thế giới, thủ đô của nghệ thuật và giải trí"
+          ],
+          "pred": "Paris trở thành thủ đô của nước Pháp thống nhất và hiện đại."
+        },
+        {
+          "qid": "validation:0001-0001-0006",
+          "gold": [
+            "thế kỷ 10"
+          ],
+          "pred": "Thời La Mã."
+        },
+        {
+          "qid": "validation:0001-0002-0002",
+          "gold": [
+            "Sự nhộn nhịp, các công trình kiến trúc và không khí nghệ sĩ"
+          ],
+          "pred": "Vẻ đẹp lãng mạn và văn hóa."
+        },
+        {
+          "qid": "validation:0001-0002-0006",
+          "gold": [
+            "Là nơi đặt trụ sở chính của các tổ chức quốc tế như OECD, UNESCO... cộng với những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch",
+            "nơi đặt trụ sở chính của các tổ chức quốc tế như OECD, UNESCO... cộng với những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch"
+          ],
+          "pred": "Vị trí địa lý chiến lược tại giao lộ của hai đại dương và các tuyến hàng hải quốc tế."
+        },
+        {
+          "qid": "validation:0001-0002-0008",
+          "gold": [
+            "New York, Luân Đôn và Tokyo"
+          ],
+          "pred": "London"
+        },
+        {
+          "qid": "validation:0001-0003-0001",
+          "gold": [
+            "nhiều tệ nạn"
+          ],
+          "pred": "Đám cháy"
+        },
+        {
+          "qid": "validation:0001-0003-0002",
+          "gold": [
+            "The City of Lights",
+            "Thành phố ánh sáng"
+          ],
+          "pred": "City of Light"
+        },
+        {
+          "qid": "validation:0001-0003-0003",
+          "gold": [
+            "cuối thế kỷ 17, trung tướng cảnh sát đầu tiên của Paris Gabriel Nicolas de La Reynie ra lệnh thắp sáng những khu vực công cộng nhiều tệ nạn của thành phố"
+          ],
+          "pred": "Sự phát triển của hệ thống đèn điện công cộng vào thế kỷ 19."
+        },
+        {
+          "qid": "validation:0001-0003-0005",
+          "gold": [
+            "Kinh đô ánh sáng"
+          ],
+          "pred": "Thủ đô nước Pháp"
+        },
+        {
+          "qid": "validation:0001-0005-0003",
+          "gold": [
+            "Pantruche"
+          ],
+          "pred": "Thành phố ánh sáng"
+        },
+        {
+          "qid": "validation:0001-0007-0005",
+          "gold": [
+            "bức tường thành Thiers"
+          ],
+          "pred": "Đường vành đai Paris."
+        },
+        {
+          "qid": "validation:0001-0008-0001",
+          "gold": [
+            "cổ sinh vật học và giải phẫu so sánh của Georges Cuvier"
+          ],
+          "pred": "Thuyết trôi dạt lục địa"
+        },
+        {
+          "qid": "validation:0001-0008-0002",
+          "gold": [
+            "sự tạo thành của dãy Alps"
+          ],
+          "pred": "Sự xói mòn và bồi tụ của sông Seine."
+        },
+        {
+          "qid": "validation:0001-0008-0005",
+          "gold": [
+            "Bồn Paris"
+          ],
+          "pred": "Tại Việt Nam"
+        },
+        {
+          "qid": "validation:0001-0008-0009",
+          "gold": [
+            "bồn Paris bị đóng lại, chỉ còn mở ra phía biển Manche và Đại Tây Dương",
+            "sự tạo thành của dãy Alps, bồn Paris bị đóng lại"
+          ],
+          "pred": "Sự kiện va chạm giữa mảng Bắc Mỹ và mảng Âu-Á."
+        },
+        {
+          "qid": "validation:0001-0009-0006",
+          "gold": [
+            "thế kỷ 14"
+          ],
+          "pred": "Năm 2013"
+        },
+        {
+          "qid": "validation:0001-0010-0004",
+          "gold": [
+            "Saint-Martin"
+          ],
+          "pred": "Dòng sông Marne"
+        },
+        {
+          "qid": "validation:0001-0011-0006",
+          "gold": [
+            "đại dương",
+            "Ảnh hưởng của đại dương"
+          ],
+          "pred": "Khí hậu ôn đới hải dương."
+        },
+        {
+          "qid": "validation:0001-0012-0002",
+          "gold": [
+            "thế kỷ 17",
+            "thời kỳ Belle Époque"
+          ],
+          "pred": "Thế kỷ 19"
+        },
+        {
+          "qid": "validation:0001-0012-0004",
+          "gold": [
+            "thế kỷ 1"
+          ],
+          "pred": "Năm 52 trước Công nguyên."
+        },
+        {
+          "qid": "validation:0001-0012-0006",
+          "gold": [
+            "người Parisii",
+            "người Parisii thuộc bộ tộc Gaulois"
+          ],
+          "pred": "Người Gaul."
+        },
+        {
+          "qid": "validation:0001-0013-0003",
+          "gold": [
+            "khoảng năm 4.000 đến 3.800 trước Công Nguyên",
+            "đầu thời kỳ Đồ đá mới, khoảng năm 4.000 đến 3.800 trước Công Nguyên"
+          ],
+          "pred": "Thời kỳ đồ đá mới."
+        },
+        {
+          "qid": "validation:0001-0014-0001",
+          "gold": [
+            "Hippodamos",
+            "kiểu Hippodamos"
+          ],
+          "pred": "Một hòn đảo hình tam giác."
+        },
+        {
+          "qid": "validation:0001-0014-0004",
+          "gold": [
+            "Thánh Geneviève"
+          ],
+          "pred": "Đức Giáo Hoàng Boniface VIII"
+        },
+        {
+          "qid": "validation:0001-0017-0002",
+          "gold": [
+            "thương mại và tài chính"
+          ],
+          "pred": "Hoạt động thương mại"
+        },
+        {
+          "qid": "validation:0001-0017-0003",
+          "gold": [
+            "nhà thờ Đức Bà",
+            "nhà thờ Đức Bà trên đảo Île de la Cité"
+          ],
+          "pred": "Nhà thờ Đức Bà Paris"
+        },
+        {
+          "qid": "validation:0001-0017-0006",
+          "gold": [
+            "giáo dục"
+          ],
+          "pred": "Hoạt động thương mại"
+        },
+        {
+          "qid": "validation:0001-0018-0003",
+          "gold": [
+            "quan thái thú Étienne Marcel",
+            "Étienne Marcel"
+          ],
+          "pred": "Pháp"
+        },
+        {
+          "qid": "validation:0001-0018-0004",
+          "gold": [
+            "dễ dàng thoát khi có binh biến",
+            "nơi dễ dàng thoát khi có binh biến"
+          ],
+          "pred": "Để tránh sự truy đuổi của quân đội Phổ."
+        },
+        {
+          "qid": "validation:0001-0019-0002",
+          "gold": [
+            "Giáo hội Pháp"
+          ],
+          "pred": "Các bá tước và quý tộc nổi dậy."
+        }
+      ]
+    },
+    "L3/hybrid_top3": {
+      "n": 1000,
+      "em": 0.533,
+      "em_ci95": [
+        0.4995,
+        0.5667
+      ],
+      "f1": 0.7624,
+      "f1_ci95": [
+        0.7395,
+        0.7856
+      ],
+      "mean_generated_tokens": 14.69,
+      "questions_per_second": 0.66,
+      "peak_gpu_gb": 11.2,
+      "examples": [
+        {
+          "qid": "validation:0001-0001-0001",
+          "gold": [
+            "trở thành một trong những trung tâm văn hóa của thế giới, thủ đô của nghệ thuật và giải trí"
+          ],
+          "pred": "trở thành trung tâm văn hóa của cả châu Âu"
+        },
+        {
+          "qid": "validation:0001-0001-0006",
+          "gold": [
+            "thế kỷ 10"
+          ],
+          "pred": "Vào thế kỷ 10"
+        },
+        {
+          "qid": "validation:0001-0002-0002",
+          "gold": [
+            "Sự nhộn nhịp, các công trình kiến trúc và không khí nghệ sĩ"
+          ],
+          "pred": "trung tâm văn hóa của cả châu Âu"
+        },
+        {
+          "qid": "validation:0001-0002-0006",
+          "gold": [
+            "Là nơi đặt trụ sở chính của các tổ chức quốc tế như OECD, UNESCO... cộng với những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch",
+            "nơi đặt trụ sở chính của các tổ chức quốc tế như OECD, UNESCO... cộng với những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch"
+          ],
+          "pred": "những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch"
+        },
+        {
+          "qid": "validation:0001-0002-0008",
+          "gold": [
+            "New York, Luân Đôn và Tokyo"
+          ],
+          "pred": "New York, Luân Đôn và Tokyo"
+        },
+        {
+          "qid": "validation:0001-0003-0001",
+          "gold": [
+            "nhiều tệ nạn"
+          ],
+          "pred": "nhiều tệ nạn"
+        },
+        {
+          "qid": "validation:0001-0003-0002",
+          "gold": [
+            "The City of Lights",
+            "Thành phố ánh sáng"
+          ],
+          "pred": "The City of Lights"
+        },
+        {
+          "qid": "validation:0001-0003-0003",
+          "gold": [
+            "cuối thế kỷ 17, trung tướng cảnh sát đầu tiên của Paris Gabriel Nicolas de La Reynie ra lệnh thắp sáng những khu vực công cộng nhiều tệ nạn của thành phố"
+          ],
+          "pred": "cuối thế kỷ 17, trung tướng cảnh sát đầu tiên của Paris Gabriel Nicolas de La Reynie ra lệnh thắp sáng những khu vực công cộng nhiều tệ nạn của thành phố"
+        },
+        {
+          "qid": "validation:0001-0003-0005",
+          "gold": [
+            "Kinh đô ánh sáng"
+          ],
+          "pred": "Kinh đô ánh sáng"
+        },
+        {
+          "qid": "validation:0001-0005-0003",
+          "gold": [
+            "Pantruche"
+          ],
+          "pred": "Kinh đô ánh sáng"
+        },
+        {
+          "qid": "validation:0001-0007-0005",
+          "gold": [
+            "bức tường thành Thiers"
+          ],
+          "pred": "bức tường thành Thiers"
+        },
+        {
+          "qid": "validation:0001-0008-0001",
+          "gold": [
+            "cổ sinh vật học và giải phẫu so sánh của Georges Cuvier"
+          ],
+          "pred": "cổ sinh vật học và giải phẫu so sánh"
+        },
+        {
+          "qid": "validation:0001-0008-0002",
+          "gold": [
+            "sự tạo thành của dãy Alps"
+          ],
+          "pred": "Với sự tạo thành của dãy Alps, bồn Paris bị đóng lại, chỉ còn mở ra phía biển Manche và Đại Tây Dương."
+        },
+        {
+          "qid": "validation:0001-0008-0005",
+          "gold": [
+            "Bồn Paris"
+          ],
+          "pred": "miền Bắc Việt Nam"
+        },
+        {
+          "qid": "validation:0001-0008-0009",
+          "gold": [
+            "bồn Paris bị đóng lại, chỉ còn mở ra phía biển Manche và Đại Tây Dương",
+            "sự tạo thành của dãy Alps, bồn Paris bị đóng lại"
+          ],
+          "pred": "Với sự tạo thành của dãy Alps, bồn Paris bị đóng lại, chỉ còn mở ra phía biển Manche và Đại Tây Dương."
+        },
+        {
+          "qid": "validation:0001-0009-0006",
+          "gold": [
+            "thế kỷ 14"
+          ],
+          "pred": "tới thế kỷ 14"
+        },
+        {
+          "qid": "validation:0001-0010-0004",
+          "gold": [
+            "Saint-Martin"
+          ],
+          "pred": "Kênh Saint-Martin"
+        },
+        {
+          "qid": "validation:0001-0011-0006",
+          "gold": [
+            "đại dương",
+            "Ảnh hưởng của đại dương"
+          ],
+          "pred": "Ảnh hưởng của đại dương"
+        },
+        {
+          "qid": "validation:0001-0012-0002",
+          "gold": [
+            "thế kỷ 17",
+            "thời kỳ Belle Époque"
+          ],
+          "pred": "Sau Công xã Paris, thành phố bước vào thời kỳ Belle Époque và trở thành trung tâm văn hóa của cả châu Âu."
+        },
+        {
+          "qid": "validation:0001-0012-0004",
+          "gold": [
+            "thế kỷ 1"
+          ],
+          "pred": "vào thế kỷ 1"
+        },
+        {
+          "qid": "validation:0001-0012-0006",
+          "gold": [
+            "người Parisii",
+            "người Parisii thuộc bộ tộc Gaulois"
+          ],
+          "pred": "Những người La Mã"
+        },
+        {
+          "qid": "validation:0001-0013-0003",
+          "gold": [
+            "khoảng năm 4.000 đến 3.800 trước Công Nguyên",
+            "đầu thời kỳ Đồ đá mới, khoảng năm 4.000 đến 3.800 trước Công Nguyên"
+          ],
+          "pred": "khoảng năm 2500 TCN"
+        },
+        {
+          "qid": "validation:0001-0014-0001",
+          "gold": [
+            "Hippodamos",
+            "kiểu Hippodamos"
+          ],
+          "pred": "thành phố La Mã được xây dựng ở bờ trái sông Seine theo bản vẽ kiểu Hippodamos"
+        },
+        {
+          "qid": "validation:0001-0014-0004",
+          "gold": [
+            "Thánh Geneviève"
+          ],
+          "pred": "Nga"
+        },
+        {
+          "qid": "validation:0001-0017-0002",
+          "gold": [
+            "thương mại và tài chính"
+          ],
+          "pred": "Không có thông tin trong đoạn văn được cung cấp."
+        },
+        {
+          "qid": "validation:0001-0017-0003",
+          "gold": [
+            "nhà thờ Đức Bà",
+            "nhà thờ Đức Bà trên đảo Île de la Cité"
+          ],
+          "pred": "Năm 1163, giáo mục Maurice de Sully xây dựng nhà thờ Đức Bà trên đảo Île de la Cité."
+        },
+        {
+          "qid": "validation:0001-0017-0006",
+          "gold": [
+            "giáo dục"
+          ],
+          "pred": "sinh sống thường xuyên"
+        },
+        {
+          "qid": "validation:0001-0018-0003",
+          "gold": [
+            "quan thái thú Étienne Marcel",
+            "Étienne Marcel"
+          ],
+          "pred": "quan thái thú Étienne Marcel"
+        },
+        {
+          "qid": "validation:0001-0018-0004",
+          "gold": [
+            "dễ dàng thoát khi có binh biến",
+            "nơi dễ dàng thoát khi có binh biến"
+          ],
+          "pred": "nơi dễ dàng thoát khi có binh biến"
+        },
+        {
+          "qid": "validation:0001-0019-0002",
+          "gold": [
+            "Giáo hội Pháp"
+          ],
+          "pred": "Giáo hội Pháp"
+        }
+      ],
+      "paired_vs_closed_book": {
+        "em": {
+          "mean_diff": 0.487,
+          "ci95": [
+            0.4504,
+            0.5234
+          ],
+          "better": 506,
+          "worse": 19,
+          "tied": 475
+        },
+        "f1": {
+          "mean_diff": 0.552,
+          "ci95": [
+            0.5226,
+            0.5816
+          ],
+          "better": 821,
+          "worse": 93,
+          "tied": 86
+        }
+      }
+    }
+  },
+  "models": {
+    "L1": {
+      "model": "Qwen/Qwen3.5-4B",
+      "revision": null,
+      "load_s": 56.1
+    },
+    "L2": {
+      "model": "google/gemma-4-E4B-it",
+      "revision": null,
+      "load_s": 146.2
+    },
+    "L3": {
+      "model": "Qwen/Qwen3.5-9B",
+      "revision": null,
+      "load_s": 161.0
+    }
+  },
+  "selection_comparison": {
+    "best": "L3",
+    "next": "L1",
+    "f1_diff": {
+      "mean_diff": 0.0199,
+      "ci95": [
+        0.0044,
+        0.0355
+      ],
+      "better": 229,
+      "worse": 175,
+      "tied": 596
+    }
+  },
+  "selected_model": {
+    "id": "L3",
+    "model": "Qwen/Qwen3.5-9B",
+    "reason": "highest validation F1 with hybrid top-3 (CI excludes 0)"
+  },
+  "stage_b": {
+    "B0_hybrid_top3": {
+      "n": 1000,
+      "em": 0.533,
+      "em_ci95": [
+        0.4995,
+        0.5667
+      ],
+      "f1": 0.7624,
+      "f1_ci95": [
+        0.7395,
+        0.7856
+      ],
+      "mean_generated_tokens": 14.69,
+      "questions_per_second": 0.66,
+      "peak_gpu_gb": 11.2,
+      "examples": [
+        {
+          "qid": "validation:0001-0001-0001",
+          "gold": [
+            "trở thành một trong những trung tâm văn hóa của thế giới, thủ đô của nghệ thuật và giải trí"
+          ],
+          "pred": "trở thành trung tâm văn hóa của cả châu Âu"
+        },
+        {
+          "qid": "validation:0001-0001-0006",
+          "gold": [
+            "thế kỷ 10"
+          ],
+          "pred": "Vào thế kỷ 10"
+        },
+        {
+          "qid": "validation:0001-0002-0002",
+          "gold": [
+            "Sự nhộn nhịp, các công trình kiến trúc và không khí nghệ sĩ"
+          ],
+          "pred": "trung tâm văn hóa của cả châu Âu"
+        },
+        {
+          "qid": "validation:0001-0002-0006",
+          "gold": [
+            "Là nơi đặt trụ sở chính của các tổ chức quốc tế như OECD, UNESCO... cộng với những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch",
+            "nơi đặt trụ sở chính của các tổ chức quốc tế như OECD, UNESCO... cộng với những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch"
+          ],
+          "pred": "những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch"
+        },
+        {
+          "qid": "validation:0001-0002-0008",
+          "gold": [
+            "New York, Luân Đôn và Tokyo"
+          ],
+          "pred": "New York, Luân Đôn và Tokyo"
+        },
+        {
+          "qid": "validation:0001-0003-0001",
+          "gold": [
+            "nhiều tệ nạn"
+          ],
+          "pred": "nhiều tệ nạn"
+        },
+        {
+          "qid": "validation:0001-0003-0002",
+          "gold": [
+            "The City of Lights",
+            "Thành phố ánh sáng"
+          ],
+          "pred": "The City of Lights"
+        },
+        {
+          "qid": "validation:0001-0003-0003",
+          "gold": [
+            "cuối thế kỷ 17, trung tướng cảnh sát đầu tiên của Paris Gabriel Nicolas de La Reynie ra lệnh thắp sáng những khu vực công cộng nhiều tệ nạn của thành phố"
+          ],
+          "pred": "cuối thế kỷ 17, trung tướng cảnh sát đầu tiên của Paris Gabriel Nicolas de La Reynie ra lệnh thắp sáng những khu vực công cộng nhiều tệ nạn của thành phố"
+        },
+        {
+          "qid": "validation:0001-0003-0005",
+          "gold": [
+            "Kinh đô ánh sáng"
+          ],
+          "pred": "Kinh đô ánh sáng"
+        },
+        {
+          "qid": "validation:0001-0005-0003",
+          "gold": [
+            "Pantruche"
+          ],
+          "pred": "Kinh đô ánh sáng"
+        },
+        {
+          "qid": "validation:0001-0007-0005",
+          "gold": [
+            "bức tường thành Thiers"
+          ],
+          "pred": "bức tường thành Thiers"
+        },
+        {
+          "qid": "validation:0001-0008-0001",
+          "gold": [
+            "cổ sinh vật học và giải phẫu so sánh của Georges Cuvier"
+          ],
+          "pred": "cổ sinh vật học và giải phẫu so sánh"
+        },
+        {
+          "qid": "validation:0001-0008-0002",
+          "gold": [
+            "sự tạo thành của dãy Alps"
+          ],
+          "pred": "Với sự tạo thành của dãy Alps, bồn Paris bị đóng lại, chỉ còn mở ra phía biển Manche và Đại Tây Dương."
+        },
+        {
+          "qid": "validation:0001-0008-0005",
+          "gold": [
+            "Bồn Paris"
+          ],
+          "pred": "miền Bắc Việt Nam"
+        },
+        {
+          "qid": "validation:0001-0008-0009",
+          "gold": [
+            "bồn Paris bị đóng lại, chỉ còn mở ra phía biển Manche và Đại Tây Dương",
+            "sự tạo thành của dãy Alps, bồn Paris bị đóng lại"
+          ],
+          "pred": "Với sự tạo thành của dãy Alps, bồn Paris bị đóng lại, chỉ còn mở ra phía biển Manche và Đại Tây Dương."
+        },
+        {
+          "qid": "validation:0001-0009-0006",
+          "gold": [
+            "thế kỷ 14"
+          ],
+          "pred": "tới thế kỷ 14"
+        },
+        {
+          "qid": "validation:0001-0010-0004",
+          "gold": [
+            "Saint-Martin"
+          ],
+          "pred": "Kênh Saint-Martin"
+        },
+        {
+          "qid": "validation:0001-0011-0006",
+          "gold": [
+            "đại dương",
+            "Ảnh hưởng của đại dương"
+          ],
+          "pred": "Ảnh hưởng của đại dương"
+        },
+        {
+          "qid": "validation:0001-0012-0002",
+          "gold": [
+            "thế kỷ 17",
+            "thời kỳ Belle Époque"
+          ],
+          "pred": "Sau Công xã Paris, thành phố bước vào thời kỳ Belle Époque và trở thành trung tâm văn hóa của cả châu Âu."
+        },
+        {
+          "qid": "validation:0001-0012-0004",
+          "gold": [
+            "thế kỷ 1"
+          ],
+          "pred": "vào thế kỷ 1"
+        },
+        {
+          "qid": "validation:0001-0012-0006",
+          "gold": [
+            "người Parisii",
+            "người Parisii thuộc bộ tộc Gaulois"
+          ],
+          "pred": "Những người La Mã"
+        },
+        {
+          "qid": "validation:0001-0013-0003",
+          "gold": [
+            "khoảng năm 4.000 đến 3.800 trước Công Nguyên",
+            "đầu thời kỳ Đồ đá mới, khoảng năm 4.000 đến 3.800 trước Công Nguyên"
+          ],
+          "pred": "khoảng năm 2500 TCN"
+        },
+        {
+          "qid": "validation:0001-0014-0001",
+          "gold": [
+            "Hippodamos",
+            "kiểu Hippodamos"
+          ],
+          "pred": "thành phố La Mã được xây dựng ở bờ trái sông Seine theo bản vẽ kiểu Hippodamos"
+        },
+        {
+          "qid": "validation:0001-0014-0004",
+          "gold": [
+            "Thánh Geneviève"
+          ],
+          "pred": "Nga"
+        },
+        {
+          "qid": "validation:0001-0017-0002",
+          "gold": [
+            "thương mại và tài chính"
+          ],
+          "pred": "Không có thông tin trong đoạn văn được cung cấp."
+        },
+        {
+          "qid": "validation:0001-0017-0003",
+          "gold": [
+            "nhà thờ Đức Bà",
+            "nhà thờ Đức Bà trên đảo Île de la Cité"
+          ],
+          "pred": "Năm 1163, giáo mục Maurice de Sully xây dựng nhà thờ Đức Bà trên đảo Île de la Cité."
+        },
+        {
+          "qid": "validation:0001-0017-0006",
+          "gold": [
+            "giáo dục"
+          ],
+          "pred": "sinh sống thường xuyên"
+        },
+        {
+          "qid": "validation:0001-0018-0003",
+          "gold": [
+            "quan thái thú Étienne Marcel",
+            "Étienne Marcel"
+          ],
+          "pred": "quan thái thú Étienne Marcel"
+        },
+        {
+          "qid": "validation:0001-0018-0004",
+          "gold": [
+            "dễ dàng thoát khi có binh biến",
+            "nơi dễ dàng thoát khi có binh biến"
+          ],
+          "pred": "nơi dễ dàng thoát khi có binh biến"
+        },
+        {
+          "qid": "validation:0001-0019-0002",
+          "gold": [
+            "Giáo hội Pháp"
+          ],
+          "pred": "Giáo hội Pháp"
+        }
+      ],
+      "paired_vs_closed_book": {
+        "em": {
+          "mean_diff": 0.487,
+          "ci95": [
+            0.4504,
+            0.5234
+          ],
+          "better": 506,
+          "worse": 19,
+          "tied": 475
+        },
+        "f1": {
+          "mean_diff": 0.552,
+          "ci95": [
+            0.5226,
+            0.5816
+          ],
+          "better": 821,
+          "worse": 93,
+          "tied": 86
+        }
+      }
+    },
+    "B1_hybrid_top1": {
+      "n": 1000,
+      "em": 0.471,
+      "em_ci95": [
+        0.4386,
+        0.503
+      ],
+      "f1": 0.6615,
+      "f1_ci95": [
+        0.6347,
+        0.6888
+      ],
+      "mean_generated_tokens": 13.77,
+      "questions_per_second": 1.079,
+      "peak_gpu_gb": 9.76,
+      "examples": [
+        {
+          "qid": "validation:0001-0001-0001",
+          "gold": [
+            "trở thành một trong những trung tâm văn hóa của thế giới, thủ đô của nghệ thuật và giải trí"
+          ],
+          "pred": "trở thành một trong những trung tâm văn hóa của thế giới, thủ đô của nghệ thuật và giải trí"
+        },
+        {
+          "qid": "validation:0001-0001-0006",
+          "gold": [
+            "thế kỷ 10"
+          ],
+          "pred": "Tới thế kỷ 6"
+        },
+        {
+          "qid": "validation:0001-0002-0002",
+          "gold": [
+            "Sự nhộn nhịp, các công trình kiến trúc và không khí nghệ sĩ"
+          ],
+          "pred": "tổ chức ăn mừng"
+        },
+        {
+          "qid": "validation:0001-0002-0006",
+          "gold": [
+            "Là nơi đặt trụ sở chính của các tổ chức quốc tế như OECD, UNESCO... cộng với những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch",
+            "nơi đặt trụ sở chính của các tổ chức quốc tế như OECD, UNESCO... cộng với những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch"
+          ],
+          "pred": "những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch"
+        },
+        {
+          "qid": "validation:0001-0002-0008",
+          "gold": [
+            "New York, Luân Đôn và Tokyo"
+          ],
+          "pred": "New York, Luân Đôn và Tokyo"
+        },
+        {
+          "qid": "validation:0001-0003-0001",
+          "gold": [
+            "nhiều tệ nạn"
+          ],
+          "pred": "nhiều tệ nạn"
+        },
+        {
+          "qid": "validation:0001-0003-0002",
+          "gold": [
+            "The City of Lights",
+            "Thành phố ánh sáng"
+          ],
+          "pred": "The City of Lights"
+        },
+        {
+          "qid": "validation:0001-0003-0003",
+          "gold": [
+            "cuối thế kỷ 17, trung tướng cảnh sát đầu tiên của Paris Gabriel Nicolas de La Reynie ra lệnh thắp sáng những khu vực công cộng nhiều tệ nạn của thành phố"
+          ],
+          "pred": "cuối thế kỷ 17, trung tướng cảnh sát đầu tiên của Paris Gabriel Nicolas de La Reynie ra lệnh thắp sáng những khu vực công cộng nhiều tệ nạn của thành phố"
+        },
+        {
+          "qid": "validation:0001-0003-0005",
+          "gold": [
+            "Kinh đô ánh sáng"
+          ],
+          "pred": "Kinh đô ánh sáng"
+        },
+        {
+          "qid": "validation:0001-0005-0003",
+          "gold": [
+            "Pantruche"
+          ],
+          "pred": "Pantruche"
+        },
+        {
+          "qid": "validation:0001-0007-0005",
+          "gold": [
+            "bức tường thành Thiers"
+          ],
+          "pred": "bức tường thành Thiers"
+        },
+        {
+          "qid": "validation:0001-0008-0001",
+          "gold": [
+            "cổ sinh vật học và giải phẫu so sánh của Georges Cuvier"
+          ],
+          "pred": "cổ sinh vật học và giải phẫu so sánh"
+        },
+        {
+          "qid": "validation:0001-0008-0002",
+          "gold": [
+            "sự tạo thành của dãy Alps"
+          ],
+          "pred": "Với sự tạo thành của dãy Alps, bồn Paris bị đóng lại, chỉ còn mở ra phía biển Manche và Đại Tây Dương."
+        },
+        {
+          "qid": "validation:0001-0008-0005",
+          "gold": [
+            "Bồn Paris"
+          ],
+          "pred": "miền Bắc Việt Nam"
+        },
+        {
+          "qid": "validation:0001-0008-0009",
+          "gold": [
+            "bồn Paris bị đóng lại, chỉ còn mở ra phía biển Manche và Đại Tây Dương",
+            "sự tạo thành của dãy Alps, bồn Paris bị đóng lại"
+          ],
+          "pred": "Với sự tạo thành của dãy Alps"
+        },
+        {
+          "qid": "validation:0001-0009-0006",
+          "gold": [
+            "thế kỷ 14"
+          ],
+          "pred": "tới thế kỷ 14"
+        },
+        {
+          "qid": "validation:0001-0010-0004",
+          "gold": [
+            "Saint-Martin"
+          ],
+          "pred": "Kênh Saint-Martin"
+        },
+        {
+          "qid": "validation:0001-0011-0006",
+          "gold": [
+            "đại dương",
+            "Ảnh hưởng của đại dương"
+          ],
+          "pred": "Ảnh hưởng của đại dương"
+        },
+        {
+          "qid": "validation:0001-0012-0002",
+          "gold": [
+            "thế kỷ 17",
+            "thời kỳ Belle Époque"
+          ],
+          "pred": "Thế kỷ 14"
+        },
+        {
+          "qid": "validation:0001-0012-0004",
+          "gold": [
+            "thế kỷ 1"
+          ],
+          "pred": "Không có thông tin trong đoạn văn."
+        },
+        {
+          "qid": "validation:0001-0012-0006",
+          "gold": [
+            "người Parisii",
+            "người Parisii thuộc bộ tộc Gaulois"
+          ],
+          "pred": "Không có thông tin trong đoạn văn."
+        },
+        {
+          "qid": "validation:0001-0013-0003",
+          "gold": [
+            "khoảng năm 4.000 đến 3.800 trước Công Nguyên",
+            "đầu thời kỳ Đồ đá mới, khoảng năm 4.000 đến 3.800 trước Công Nguyên"
+          ],
+          "pred": "ít nhất có từ năm 4500 trước Công Nguyên"
+        },
+        {
+          "qid": "validation:0001-0014-0001",
+          "gold": [
+            "Hippodamos",
+            "kiểu Hippodamos"
+          ],
+          "pred": "thành phố La Mã được xây dựng ở bờ trái sông Seine theo bản vẽ kiểu Hippodamos"
+        },
+        {
+          "qid": "validation:0001-0014-0004",
+          "gold": [
+            "Thánh Geneviève"
+          ],
+          "pred": "Không có thông tin trong đoạn văn."
+        },
+        {
+          "qid": "validation:0001-0017-0002",
+          "gold": [
+            "thương mại và tài chính"
+          ],
+          "pred": "Không có thông tin trong đoạn văn."
+        },
+        {
+          "qid": "validation:0001-0017-0003",
+          "gold": [
+            "nhà thờ Đức Bà",
+            "nhà thờ Đức Bà trên đảo Île de la Cité"
+          ],
+          "pred": "xây dựng nhà thờ Đức Bà"
+        },
+        {
+          "qid": "validation:0001-0017-0006",
+          "gold": [
+            "giáo dục"
+          ],
+          "pred": "sinh sống thường xuyên"
+        },
+        {
+          "qid": "validation:0001-0018-0003",
+          "gold": [
+            "quan thái thú Étienne Marcel",
+            "Étienne Marcel"
+          ],
+          "pred": "quan thái thú Étienne Marcel"
+        },
+        {
+          "qid": "validation:0001-0018-0004",
+          "gold": [
+            "dễ dàng thoát khi có binh biến",
+            "nơi dễ dàng thoát khi có binh biến"
+          ],
+          "pred": "nơi dễ dàng thoát khi có binh biến"
+        },
+        {
+          "qid": "validation:0001-0019-0002",
+          "gold": [
+            "Giáo hội Pháp"
+          ],
+          "pred": "Richard"
+        }
+      ],
+      "paired_vs_B0": {
+        "em": {
+          "mean_diff": -0.062,
+          "ci95": [
+            -0.0886,
+            -0.0367
+          ],
+          "better": 50,
+          "worse": 112,
+          "tied": 838
+        },
+        "f1": {
+          "mean_diff": -0.1009,
+          "ci95": [
+            -0.1236,
+            -0.08
+          ],
+          "better": 97,
+          "worse": 215,
+          "tied": 688
+        }
+      }
+    },
+    "B2_hybrid_top5": {
+      "n": 1000,
+      "em": 0.546,
+      "em_ci95": [
+        0.5138,
+        0.5802
+      ],
+      "f1": 0.771,
+      "f1_ci95": [
+        0.7488,
+        0.7944
+      ],
+      "mean_generated_tokens": 14.82,
+      "questions_per_second": 0.466,
+      "peak_gpu_gb": 12.76,
+      "examples": [
+        {
+          "qid": "validation:0001-0001-0001",
+          "gold": [
+            "trở thành một trong những trung tâm văn hóa của thế giới, thủ đô của nghệ thuật và giải trí"
+          ],
+          "pred": "thành phố trở thành một trong những trung tâm văn hóa của thế giới"
+        },
+        {
+          "qid": "validation:0001-0001-0006",
+          "gold": [
+            "thế kỷ 10"
+          ],
+          "pred": "Từ thế kỷ 10"
+        },
+        {
+          "qid": "validation:0001-0002-0002",
+          "gold": [
+            "Sự nhộn nhịp, các công trình kiến trúc và không khí nghệ sĩ"
+          ],
+          "pred": "trung tâm văn hóa lớn của thế giới"
+        },
+        {
+          "qid": "validation:0001-0002-0006",
+          "gold": [
+            "Là nơi đặt trụ sở chính của các tổ chức quốc tế như OECD, UNESCO... cộng với những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch",
+            "nơi đặt trụ sở chính của các tổ chức quốc tế như OECD, UNESCO... cộng với những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch"
+          ],
+          "pred": "những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch"
+        },
+        {
+          "qid": "validation:0001-0002-0008",
+          "gold": [
+            "New York, Luân Đôn và Tokyo"
+          ],
+          "pred": "New York, Luân Đôn và Tokyo"
+        },
+        {
+          "qid": "validation:0001-0003-0001",
+          "gold": [
+            "nhiều tệ nạn"
+          ],
+          "pred": "nhiều tệ nạn"
+        },
+        {
+          "qid": "validation:0001-0003-0002",
+          "gold": [
+            "The City of Lights",
+            "Thành phố ánh sáng"
+          ],
+          "pred": "The City of Lights"
+        },
+        {
+          "qid": "validation:0001-0003-0003",
+          "gold": [
+            "cuối thế kỷ 17, trung tướng cảnh sát đầu tiên của Paris Gabriel Nicolas de La Reynie ra lệnh thắp sáng những khu vực công cộng nhiều tệ nạn của thành phố"
+          ],
+          "pred": "cuối thế kỷ 17, trung tướng cảnh sát đầu tiên của Paris Gabriel Nicolas de La Reynie ra lệnh thắp sáng những khu vực công cộng nhiều tệ nạn của thành phố"
+        },
+        {
+          "qid": "validation:0001-0003-0005",
+          "gold": [
+            "Kinh đô ánh sáng"
+          ],
+          "pred": "Kinh đô ánh sáng"
+        },
+        {
+          "qid": "validation:0001-0005-0003",
+          "gold": [
+            "Pantruche"
+          ],
+          "pred": "Pantruche"
+        },
+        {
+          "qid": "validation:0001-0007-0005",
+          "gold": [
+            "bức tường thành Thiers"
+          ],
+          "pred": "bức tường thành Thiers"
+        },
+        {
+          "qid": "validation:0001-0008-0001",
+          "gold": [
+            "cổ sinh vật học và giải phẫu so sánh của Georges Cuvier"
+          ],
+          "pred": "cổ sinh vật học và giải phẫu so sánh"
+        },
+        {
+          "qid": "validation:0001-0008-0002",
+          "gold": [
+            "sự tạo thành của dãy Alps"
+          ],
+          "pred": "Với sự tạo thành của dãy Alps, bồn Paris bị đóng lại, chỉ còn mở ra phía biển Manche và Đại Tây Dương. Nó báo trước cho sự hình thành lưu vực sông Loire và sông Seine."
+        },
+        {
+          "qid": "validation:0001-0008-0005",
+          "gold": [
+            "Bồn Paris"
+          ],
+          "pred": "miền Bắc Việt Nam"
+        },
+        {
+          "qid": "validation:0001-0008-0009",
+          "gold": [
+            "bồn Paris bị đóng lại, chỉ còn mở ra phía biển Manche và Đại Tây Dương",
+            "sự tạo thành của dãy Alps, bồn Paris bị đóng lại"
+          ],
+          "pred": "Với sự tạo thành của dãy Alps, bồn Paris bị đóng lại, chỉ còn mở ra phía biển Manche và Đại Tây Dương."
+        },
+        {
+          "qid": "validation:0001-0009-0006",
+          "gold": [
+            "thế kỷ 14"
+          ],
+          "pred": "tới thế kỷ 14"
+        },
+        {
+          "qid": "validation:0001-0010-0004",
+          "gold": [
+            "Saint-Martin"
+          ],
+          "pred": "Kênh Saint-Martin"
+        },
+        {
+          "qid": "validation:0001-0011-0006",
+          "gold": [
+            "đại dương",
+            "Ảnh hưởng của đại dương"
+          ],
+          "pred": "Ảnh hưởng của đại dương"
+        },
+        {
+          "qid": "validation:0001-0012-0002",
+          "gold": [
+            "thế kỷ 17",
+            "thời kỳ Belle Époque"
+          ],
+          "pred": "Khoảng 1328"
+        },
+        {
+          "qid": "validation:0001-0012-0004",
+          "gold": [
+            "thế kỷ 1"
+          ],
+          "pred": "vào thế kỷ 1"
+        },
+        {
+          "qid": "validation:0001-0012-0006",
+          "gold": [
+            "người Parisii",
+            "người Parisii thuộc bộ tộc Gaulois"
+          ],
+          "pred": "Clovis I"
+        },
+        {
+          "qid": "validation:0001-0013-0003",
+          "gold": [
+            "khoảng năm 4.000 đến 3.800 trước Công Nguyên",
+            "đầu thời kỳ Đồ đá mới, khoảng năm 4.000 đến 3.800 trước Công Nguyên"
+          ],
+          "pred": "khoảng năm 2500 TCN"
+        },
+        {
+          "qid": "validation:0001-0014-0001",
+          "gold": [
+            "Hippodamos",
+            "kiểu Hippodamos"
+          ],
+          "pred": "thành phố La Mã được xây dựng ở bờ trái sông Seine theo bản vẽ kiểu Hippodamos"
+        },
+        {
+          "qid": "validation:0001-0014-0004",
+          "gold": [
+            "Thánh Geneviève"
+          ],
+          "pred": "Không có thông tin trong đoạn văn được cung cấp."
+        },
+        {
+          "qid": "validation:0001-0017-0002",
+          "gold": [
+            "thương mại và tài chính"
+          ],
+          "pred": "canh tác"
+        },
+        {
+          "qid": "validation:0001-0017-0003",
+          "gold": [
+            "nhà thờ Đức Bà",
+            "nhà thờ Đức Bà trên đảo Île de la Cité"
+          ],
+          "pred": "Nhà thờ Đức Bà"
+        },
+        {
+          "qid": "validation:0001-0017-0006",
+          "gold": [
+            "giáo dục"
+          ],
+          "pred": "Không có thông tin trong đoạn văn được cung cấp."
+        },
+        {
+          "qid": "validation:0001-0018-0003",
+          "gold": [
+            "quan thái thú Étienne Marcel",
+            "Étienne Marcel"
+          ],
+          "pred": "quan thái thú Étienne Marcel"
+        },
+        {
+          "qid": "validation:0001-0018-0004",
+          "gold": [
+            "dễ dàng thoát khi có binh biến",
+            "nơi dễ dàng thoát khi có binh biến"
+          ],
+          "pred": "nơi dễ dàng thoát khi có binh biến"
+        },
+        {
+          "qid": "validation:0001-0019-0002",
+          "gold": [
+            "Giáo hội Pháp"
+          ],
+          "pred": "Giáo hội Pháp"
+        }
+      ],
+      "paired_vs_B0": {
+        "em": {
+          "mean_diff": 0.013,
+          "ci95": [
+            -0.005,
+            0.0312
+          ],
+          "better": 49,
+          "worse": 36,
+          "tied": 915
+        },
+        "f1": {
+          "mean_diff": 0.0086,
+          "ci95": [
+            -0.0055,
+            0.0224
+          ],
+          "better": 87,
+          "worse": 79,
+          "tied": 834
+        }
+      }
+    },
+    "B3_bm25_top3": {
+      "n": 1000,
+      "em": 0.499,
+      "em_ci95": [
+        0.4655,
+        0.533
+      ],
+      "f1": 0.709,
+      "f1_ci95": [
+        0.682,
+        0.7359
+      ],
+      "mean_generated_tokens": 14.28,
+      "questions_per_second": 0.676,
+      "peak_gpu_gb": 11.06,
+      "examples": [
+        {
+          "qid": "validation:0001-0001-0001",
+          "gold": [
+            "trở thành một trong những trung tâm văn hóa của thế giới, thủ đô của nghệ thuật và giải trí"
+          ],
+          "pred": "thành phố trở thành một trong những trung tâm văn hóa của thế giới, thủ đô của nghệ thuật và giải trí"
+        },
+        {
+          "qid": "validation:0001-0001-0006",
+          "gold": [
+            "thế kỷ 10"
+          ],
+          "pred": "Vào thế kỷ 10"
+        },
+        {
+          "qid": "validation:0001-0002-0002",
+          "gold": [
+            "Sự nhộn nhịp, các công trình kiến trúc và không khí nghệ sĩ"
+          ],
+          "pred": "Chiến tranh kết thúc"
+        },
+        {
+          "qid": "validation:0001-0002-0006",
+          "gold": [
+            "Là nơi đặt trụ sở chính của các tổ chức quốc tế như OECD, UNESCO... cộng với những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch",
+            "nơi đặt trụ sở chính của các tổ chức quốc tế như OECD, UNESCO... cộng với những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch"
+          ],
+          "pred": "những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch"
+        },
+        {
+          "qid": "validation:0001-0002-0008",
+          "gold": [
+            "New York, Luân Đôn và Tokyo"
+          ],
+          "pred": "New York, Luân Đôn và Tokyo"
+        },
+        {
+          "qid": "validation:0001-0003-0001",
+          "gold": [
+            "nhiều tệ nạn"
+          ],
+          "pred": "nhiều tệ nạn"
+        },
+        {
+          "qid": "validation:0001-0003-0002",
+          "gold": [
+            "The City of Lights",
+            "Thành phố ánh sáng"
+          ],
+          "pred": "The City of Lights"
+        },
+        {
+          "qid": "validation:0001-0003-0003",
+          "gold": [
+            "cuối thế kỷ 17, trung tướng cảnh sát đầu tiên của Paris Gabriel Nicolas de La Reynie ra lệnh thắp sáng những khu vực công cộng nhiều tệ nạn của thành phố"
+          ],
+          "pred": "cuối thế kỷ 17, trung tướng cảnh sát đầu tiên của Paris Gabriel Nicolas de La Reynie ra lệnh thắp sáng những khu vực công cộng nhiều tệ nạn của thành phố"
+        },
+        {
+          "qid": "validation:0001-0003-0005",
+          "gold": [
+            "Kinh đô ánh sáng"
+          ],
+          "pred": "Kinh đô ánh sáng"
+        },
+        {
+          "qid": "validation:0001-0005-0003",
+          "gold": [
+            "Pantruche"
+          ],
+          "pred": "Pantruche"
+        },
+        {
+          "qid": "validation:0001-0007-0005",
+          "gold": [
+            "bức tường thành Thiers"
+          ],
+          "pred": "bức tường thành Thiers"
+        },
+        {
+          "qid": "validation:0001-0008-0001",
+          "gold": [
+            "cổ sinh vật học và giải phẫu so sánh của Georges Cuvier"
+          ],
+          "pred": "cổ sinh vật học và giải phẫu so sánh"
+        },
+        {
+          "qid": "validation:0001-0008-0002",
+          "gold": [
+            "sự tạo thành của dãy Alps"
+          ],
+          "pred": "sự tạo thành của dãy Alps"
+        },
+        {
+          "qid": "validation:0001-0008-0005",
+          "gold": [
+            "Bồn Paris"
+          ],
+          "pred": "miền Bắc Việt Nam"
+        },
+        {
+          "qid": "validation:0001-0008-0009",
+          "gold": [
+            "bồn Paris bị đóng lại, chỉ còn mở ra phía biển Manche và Đại Tây Dương",
+            "sự tạo thành của dãy Alps, bồn Paris bị đóng lại"
+          ],
+          "pred": "Với sự tạo thành của dãy Alps, bồn Paris bị đóng lại, chỉ còn mở ra phía biển Manche và Đại Tây Dương."
+        },
+        {
+          "qid": "validation:0001-0009-0006",
+          "gold": [
+            "thế kỷ 14"
+          ],
+          "pred": "tới thế kỷ 14"
+        },
+        {
+          "qid": "validation:0001-0010-0004",
+          "gold": [
+            "Saint-Martin"
+          ],
+          "pred": "Kênh Saint-Martin"
+        },
+        {
+          "qid": "validation:0001-0011-0006",
+          "gold": [
+            "đại dương",
+            "Ảnh hưởng của đại dương"
+          ],
+          "pred": "Ảnh hưởng của đại dương"
+        },
+        {
+          "qid": "validation:0001-0012-0002",
+          "gold": [
+            "thế kỷ 17",
+            "thời kỳ Belle Époque"
+          ],
+          "pred": "Sau Công xã Paris, thành phố bước vào thời kỳ Belle Époque và trở thành trung tâm văn hóa của cả châu Âu."
+        },
+        {
+          "qid": "validation:0001-0012-0004",
+          "gold": [
+            "thế kỷ 1"
+          ],
+          "pred": "Không có thông tin trong đoạn văn."
+        },
+        {
+          "qid": "validation:0001-0012-0006",
+          "gold": [
+            "người Parisii",
+            "người Parisii thuộc bộ tộc Gaulois"
+          ],
+          "pred": "những người Attila"
+        },
+        {
+          "qid": "validation:0001-0013-0003",
+          "gold": [
+            "khoảng năm 4.000 đến 3.800 trước Công Nguyên",
+            "đầu thời kỳ Đồ đá mới, khoảng năm 4.000 đến 3.800 trước Công Nguyên"
+          ],
+          "pred": "Không có thông tin trong đoạn văn được cung cấp."
+        },
+        {
+          "qid": "validation:0001-0014-0001",
+          "gold": [
+            "Hippodamos",
+            "kiểu Hippodamos"
+          ],
+          "pred": "thành phố La Mã được xây dựng ở bờ trái sông Seine theo bản vẽ kiểu Hippodamos"
+        },
+        {
+          "qid": "validation:0001-0014-0004",
+          "gold": [
+            "Thánh Geneviève"
+          ],
+          "pred": "Không có thông tin trong đoạn văn được cung cấp."
+        },
+        {
+          "qid": "validation:0001-0017-0002",
+          "gold": [
+            "thương mại và tài chính"
+          ],
+          "pred": "không có thông tin"
+        },
+        {
+          "qid": "validation:0001-0017-0003",
+          "gold": [
+            "nhà thờ Đức Bà",
+            "nhà thờ Đức Bà trên đảo Île de la Cité"
+          ],
+          "pred": "Năm 1163, giáo mục Maurice de Sully xây dựng nhà thờ Đức Bà trên đảo Île de la Cité."
+        },
+        {
+          "qid": "validation:0001-0017-0006",
+          "gold": [
+            "giáo dục"
+          ],
+          "pred": "không có thông tin"
+        },
+        {
+          "qid": "validation:0001-0018-0003",
+          "gold": [
+            "quan thái thú Étienne Marcel",
+            "Étienne Marcel"
+          ],
+          "pred": "quan thái thú Étienne Marcel"
+        },
+        {
+          "qid": "validation:0001-0018-0004",
+          "gold": [
+            "dễ dàng thoát khi có binh biến",
+            "nơi dễ dàng thoát khi có binh biến"
+          ],
+          "pred": "nơi dễ dàng thoát khi có binh biến"
+        },
+        {
+          "qid": "validation:0001-0019-0002",
+          "gold": [
+            "Giáo hội Pháp"
+          ],
+          "pred": "Simon de Montfort"
+        }
+      ],
+      "paired_vs_B0": {
+        "em": {
+          "mean_diff": -0.034,
+          "ci95": [
+            -0.0553,
+            -0.0134
+          ],
+          "better": 36,
+          "worse": 70,
+          "tied": 894
+        },
+        "f1": {
+          "mean_diff": -0.0533,
+          "ci95": [
+            -0.073,
+            -0.0349
+          ],
+          "better": 81,
+          "worse": 149,
+          "tied": 770
+        }
+      }
+    },
+    "B4_oracle": {
+      "n": 1000,
+      "em": 0.649,
+      "em_ci95": [
+        0.6195,
+        0.6788
+      ],
+      "f1": 0.8648,
+      "f1_ci95": [
+        0.8473,
+        0.8813
+      ],
+      "mean_generated_tokens": 14.13,
+      "questions_per_second": 1.07,
+      "peak_gpu_gb": 9.76,
+      "examples": [
+        {
+          "qid": "validation:0001-0001-0001",
+          "gold": [
+            "trở thành một trong những trung tâm văn hóa của thế giới, thủ đô của nghệ thuật và giải trí"
+          ],
+          "pred": "trở thành một trong những trung tâm văn hóa của thế giới, thủ đô của nghệ thuật và giải trí"
+        },
+        {
+          "qid": "validation:0001-0001-0006",
+          "gold": [
+            "thế kỷ 10"
+          ],
+          "pred": "Vào thế kỷ 10"
+        },
+        {
+          "qid": "validation:0001-0002-0002",
+          "gold": [
+            "Sự nhộn nhịp, các công trình kiến trúc và không khí nghệ sĩ"
+          ],
+          "pred": "Sự nhộn nhịp, các công trình kiến trúc và không khí nghệ sĩ"
+        },
+        {
+          "qid": "validation:0001-0002-0006",
+          "gold": [
+            "Là nơi đặt trụ sở chính của các tổ chức quốc tế như OECD, UNESCO... cộng với những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch",
+            "nơi đặt trụ sở chính của các tổ chức quốc tế như OECD, UNESCO... cộng với những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch"
+          ],
+          "pred": "những hoạt động đa dạng về tài chính, kinh doanh, chính trị và du lịch"
+        },
+        {
+          "qid": "validation:0001-0002-0008",
+          "gold": [
+            "New York, Luân Đôn và Tokyo"
+          ],
+          "pred": "New York, Luân Đôn và Tokyo"
+        },
+        {
+          "qid": "validation:0001-0003-0001",
+          "gold": [
+            "nhiều tệ nạn"
+          ],
+          "pred": "nhiều tệ nạn"
+        },
+        {
+          "qid": "validation:0001-0003-0002",
+          "gold": [
+            "The City of Lights",
+            "Thành phố ánh sáng"
+          ],
+          "pred": "The City of Lights"
+        },
+        {
+          "qid": "validation:0001-0003-0003",
+          "gold": [
+            "cuối thế kỷ 17, trung tướng cảnh sát đầu tiên của Paris Gabriel Nicolas de La Reynie ra lệnh thắp sáng những khu vực công cộng nhiều tệ nạn của thành phố"
+          ],
+          "pred": "cuối thế kỷ 17, trung tướng cảnh sát đầu tiên của Paris Gabriel Nicolas de La Reynie ra lệnh thắp sáng những khu vực công cộng nhiều tệ nạn của thành phố"
+        },
+        {
+          "qid": "validation:0001-0003-0005",
+          "gold": [
+            "Kinh đô ánh sáng"
+          ],
+          "pred": "Kinh đô ánh sáng"
+        },
+        {
+          "qid": "validation:0001-0005-0003",
+          "gold": [
+            "Pantruche"
+          ],
+          "pred": "Pantruche"
+        },
+        {
+          "qid": "validation:0001-0007-0005",
+          "gold": [
+            "bức tường thành Thiers"
+          ],
+          "pred": "bức tường thành Thiers"
+        },
+        {
+          "qid": "validation:0001-0008-0001",
+          "gold": [
+            "cổ sinh vật học và giải phẫu so sánh của Georges Cuvier"
+          ],
+          "pred": "cổ sinh vật học và giải phẫu so sánh"
+        },
+        {
+          "qid": "validation:0001-0008-0002",
+          "gold": [
+            "sự tạo thành của dãy Alps"
+          ],
+          "pred": "Với sự tạo thành của dãy Alps, bồn Paris bị đóng lại, chỉ còn mở ra phía biển Manche và Đại Tây Dương."
+        },
+        {
+          "qid": "validation:0001-0008-0005",
+          "gold": [
+            "Bồn Paris"
+          ],
+          "pred": "Bồn Paris"
+        },
+        {
+          "qid": "validation:0001-0008-0009",
+          "gold": [
+            "bồn Paris bị đóng lại, chỉ còn mở ra phía biển Manche và Đại Tây Dương",
+            "sự tạo thành của dãy Alps, bồn Paris bị đóng lại"
+          ],
+          "pred": "Với sự tạo thành của dãy Alps"
+        },
+        {
+          "qid": "validation:0001-0009-0006",
+          "gold": [
+            "thế kỷ 14"
+          ],
+          "pred": "tới thế kỷ 14"
+        },
+        {
+          "qid": "validation:0001-0010-0004",
+          "gold": [
+            "Saint-Martin"
+          ],
+          "pred": "Kênh Saint-Martin"
+        },
+        {
+          "qid": "validation:0001-0011-0006",
+          "gold": [
+            "đại dương",
+            "Ảnh hưởng của đại dương"
+          ],
+          "pred": "Ảnh hưởng của đại dương"
+        },
+        {
+          "qid": "validation:0001-0012-0002",
+          "gold": [
+            "thế kỷ 17",
+            "thời kỳ Belle Époque"
+          ],
+          "pred": "thời kỳ Belle Époque"
+        },
+        {
+          "qid": "validation:0001-0012-0004",
+          "gold": [
+            "thế kỷ 1"
+          ],
+          "pred": "thành phố La Mã vào thế kỷ 1"
+        },
+        {
+          "qid": "validation:0001-0012-0006",
+          "gold": [
+            "người Parisii",
+            "người Parisii thuộc bộ tộc Gaulois"
+          ],
+          "pred": "người Parisii"
+        },
+        {
+          "qid": "validation:0001-0013-0003",
+          "gold": [
+            "khoảng năm 4.000 đến 3.800 trước Công Nguyên",
+            "đầu thời kỳ Đồ đá mới, khoảng năm 4.000 đến 3.800 trước Công Nguyên"
+          ],
+          "pred": "Vào đầu thời kỳ Đồ đá mới, khoảng năm 4.000 đến 3.800 trước Công Nguyên"
+        },
+        {
+          "qid": "validation:0001-0014-0001",
+          "gold": [
+            "Hippodamos",
+            "kiểu Hippodamos"
+          ],
+          "pred": "thành phố La Mã được xây dựng ở bờ trái sông Seine theo bản vẽ kiểu Hippodamos"
+        },
+        {
+          "qid": "validation:0001-0014-0004",
+          "gold": [
+            "Thánh Geneviève"
+          ],
+          "pred": "Không có ai được đề cập trong đoạn văn."
+        },
+        {
+          "qid": "validation:0001-0017-0002",
+          "gold": [
+            "thương mại và tài chính"
+          ],
+          "pred": "trung tâm của thương mại và tài chính"
+        },
+        {
+          "qid": "validation:0001-0017-0003",
+          "gold": [
+            "nhà thờ Đức Bà",
+            "nhà thờ Đức Bà trên đảo Île de la Cité"
+          ],
+          "pred": "xây dựng nhà thờ Đức Bà"
+        },
+        {
+          "qid": "validation:0001-0017-0006",
+          "gold": [
+            "giáo dục"
+          ],
+          "pred": "giáo dục"
+        },
+        {
+          "qid": "validation:0001-0018-0003",
+          "gold": [
+            "quan thái thú Étienne Marcel",
+            "Étienne Marcel"
+          ],
+          "pred": "quan thái thú Étienne Marcel"
+        },
+        {
+          "qid": "validation:0001-0018-0004",
+          "gold": [
+            "dễ dàng thoát khi có binh biến",
+            "nơi dễ dàng thoát khi có binh biến"
+          ],
+          "pred": "nơi dễ dàng thoát khi có binh biến"
+        },
+        {
+          "qid": "validation:0001-0019-0002",
+          "gold": [
+            "Giáo hội Pháp"
+          ],
+          "pred": "Giáo hội Pháp"
+        }
+      ],
+      "paired_vs_B0": {
+        "em": {
+          "mean_diff": 0.116,
+          "ci95": [
+            0.0908,
+            0.142
+          ],
+          "better": 142,
+          "worse": 26,
+          "tied": 832
+        },
+        "f1": {
+          "mean_diff": 0.1025,
+          "ci95": [
+            0.0801,
+            0.1241
+          ],
+          "better": 207,
+          "worse": 65,
+          "tied": 728
+        }
+      }
+    }
+  },
+  "selected_k": {
+    "k": 3,
+    "reason": "k=3 ties with best k=5 (F1 CI contains 0): smaller k"
+  },
+  "heldout": {
+    "closed_book": {
+      "n": 2000,
+      "em": 0.0545,
+      "em_ci95": [
+        0.045,
+        0.0648
+      ],
+      "f1": 0.225,
+      "f1_ci95": [
+        0.2121,
+        0.2384
+      ],
+      "mean_generated_tokens": 11.75,
+      "questions_per_second": 1.938,
+      "peak_gpu_gb": 8.96,
+      "examples": [
+        {
+          "qid": "train:0001-0005-0003",
+          "gold": [
+            "Tuyên bố Lãnh hải của chính phủ Trung Quốc trong đó đường cơ sở để tính lãnh hải bao gồm bờ biển hai quần đảo Tây Sa và Nam Sa trên biển Đông"
+          ],
+          "pred": "Chủ trương của Đảng và Nhà nước về phát triển kinh tế tư nhân."
+        },
+        {
+          "qid": "train:0002-0001-0004",
+          "gold": [
+            "thực vật hạt trần"
+          ],
+          "pred": "Thực vật hạt trần."
+        },
+        {
+          "qid": "train:0002-0001-0005",
+          "gold": [
+            "năm 1827"
+          ],
+          "pred": "Năm 1820"
+        },
+        {
+          "qid": "train:0002-0003-0003",
+          "gold": [
+            "từ hai địa cực tới xích đạo"
+          ],
+          "pred": "Trên khắp mọi lục địa."
+        },
+        {
+          "qid": "train:0002-0003-0005",
+          "gold": [
+            "thực vật hạt kín"
+          ],
+          "pred": "Thực vật có hoa."
+        },
+        {
+          "qid": "train:0002-0004-0009",
+          "gold": [
+            "kỷ Phấn trắng (kỷ Creta)"
+          ],
+          "pred": "Kỷ Jura"
+        },
+        {
+          "qid": "train:0002-0005-0002",
+          "gold": [
+            "Anthophyta"
+          ],
+          "pred": "Thực vật hạt kín"
+        },
+        {
+          "qid": "train:0002-0005-0003",
+          "gold": [
+            "Angiospermae"
+          ],
+          "pred": "Thực vật có hoa"
+        },
+        {
+          "qid": "train:0002-0007-0003",
+          "gold": [
+            "số lượng lá mầm"
+          ],
+          "pred": "Dựa trên số lượng lá mầm trong hạt."
+        },
+        {
+          "qid": "train:0002-0008-0002",
+          "gold": [
+            "đa ngành"
+          ],
+          "pred": "Đa ngành"
+        },
+        {
+          "qid": "train:0002-0010-0005",
+          "gold": [
+            "các rễ ngẫu nhiên mọc từ thân cây"
+          ],
+          "pred": "Rễ phụ"
+        },
+        {
+          "qid": "train:0002-0011-0004",
+          "gold": [
+            "ở đầu ngọn hay ở nách lá"
+          ],
+          "pred": "Trên đỉnh cành."
+        },
+        {
+          "qid": "train:0002-0018-0001",
+          "gold": [
+            "nội nhũ"
+          ],
+          "pred": "Tế bào sinh dục đực."
+        },
+        {
+          "qid": "train:0002-0020-0005",
+          "gold": [
+            "quả loại không nứt"
+          ],
+          "pred": "Quả thịt"
+        },
+        {
+          "qid": "train:0002-0021-0002",
+          "gold": [
+            "lúa, ngô, lúa mì, lúa mạch, kê, yến mạch, lúa mạch đen, mía, lúa miến"
+          ],
+          "pred": "Gạo, ngô, lúa mì, khoai tây, khoai lang."
+        },
+        {
+          "qid": "train:0003-0001-0005",
+          "gold": [
+            "các ảnh đồ họa, tạo ra âm thanh và hỗ trợ các thiết bị vào không qua bàn phím"
+          ],
+          "pred": "Không có thông tin về máy tính Plato IV."
+        },
+        {
+          "qid": "train:0003-0003-0001",
+          "gold": [
+            "trò chơi trên máy tính"
+          ],
+          "pred": "Microsoft PowerPoint"
+        },
+        {
+          "qid": "train:0003-0003-0003",
+          "gold": [
+            "từ giữa 1990 đến nay"
+          ],
+          "pred": "Không có thông tin cụ thể về thời gian phát triển và phân phối các chức năng chạy với tốc độ 1000s."
+        },
+        {
+          "qid": "train:0003-0003-0004",
+          "gold": [
+            "giáo dục tại nhà cho trẻ nhỏ"
+          ],
+          "pred": "Tối ưu hóa hiệu suất và khả năng mở rộng của hệ thống."
+        },
+        {
+          "qid": "train:0003-0004-0001",
+          "gold": [
+            "là các phần mềm được chiếu lên một bảng trắng lớn ở trước lớp và chạy đồng thời trên màn hình các máy tính khác trong phòng"
+          ],
+          "pred": "Phần mềm giáo dục"
+        },
+        {
+          "qid": "train:0003-0005-0001",
+          "gold": [
+            "phải có chủ định lồng ghép các trò chơi máy tình và phần mềm giáo dục thành một sản phẩm"
+          ],
+          "pred": "Kết hợp hài hòa giữa tính giải trí và tính giáo dục."
+        },
+        {
+          "qid": "train:0003-0006-0001",
+          "gold": [
+            "từ giữa những năm 1990"
+          ],
+          "pred": "Khoảng năm 2010."
+        },
+        {
+          "qid": "train:0003-0006-0003",
+          "gold": [
+            "dạng CD-ROM"
+          ],
+          "pred": "Sách"
+        },
+        {
+          "qid": "train:0003-0008-0003",
+          "gold": [
+            "quyết định những tài liệu học tập nào để phân phối, thu lượm kết quả và hiện thị quá trinh đến nhiệm vụ dạy học"
+          ],
+          "pred": "Quản lý và xử lý dữ liệu"
+        },
+        {
+          "qid": "train:0004-0002-0002",
+          "gold": [
+            "ngôn ngữ thông dịch"
+          ],
+          "pred": "Ngôn ngữ máy"
+        },
+        {
+          "qid": "train:0004-0003-0001",
+          "gold": [
+            "đều có những tập chỉ thị mã máy riêng biệt"
+          ],
+          "pred": "Có ít nhất một thanh ghi chương trình trình tự (program counter)."
+        },
+        {
+          "qid": "train:0004-0004-0001",
+          "gold": [
+            "thay đổi rất lớn giữa các kiến trúc khác nhau hay các loại chỉ thị khác nhau"
+          ],
+          "pred": "Tạo ra các giá trị nhị phân đa dạng."
+        },
+        {
+          "qid": "train:0004-0006-0001",
+          "gold": [
+            "giúp việc chuyển chương trình mã máy qua các mô hình máy tính khác nhau dễ dàng hơn rất nhiều"
+          ],
+          "pred": "Tăng năng suất và tự động hóa công việc."
+        },
+        {
+          "qid": "train:0006-0001-0005",
+          "gold": [
+            "Tokyo"
+          ],
+          "pred": "Khu vực Tokyo"
+        },
+        {
+          "qid": "train:0006-0002-0003",
+          "gold": [
+            "Đế quốc Trung Quốc"
+          ],
+          "pred": "Trung Quốc"
+        }
+      ]
+    },
+    "bm25_top3": {
+      "n": 2000,
+      "em": 0.3905,
+      "em_ci95": [
+        0.37,
+        0.413
+      ],
+      "f1": 0.647,
+      "f1_ci95": [
+        0.6294,
+        0.6645
+      ],
+      "mean_generated_tokens": 13.68,
+      "questions_per_second": 0.668,
+      "peak_gpu_gb": 11.36,
+      "examples": [
+        {
+          "qid": "train:0001-0005-0003",
+          "gold": [
+            "Tuyên bố Lãnh hải của chính phủ Trung Quốc trong đó đường cơ sở để tính lãnh hải bao gồm bờ biển hai quần đảo Tây Sa và Nam Sa trên biển Đông"
+          ],
+          "pred": "Tuyên bố Lãnh hải của chính phủ Trung Quốc trong đó đường cơ sở để tính lãnh hải bao gồm bờ biển hai quần đảo Tây Sa và Nam Sa trên biển Đông"
+        },
+        {
+          "qid": "train:0002-0001-0004",
+          "gold": [
+            "thực vật hạt trần"
+          ],
+          "pred": "thực vật hạt trần"
+        },
+        {
+          "qid": "train:0002-0001-0005",
+          "gold": [
+            "năm 1827"
+          ],
+          "pred": "năm 1827"
+        },
+        {
+          "qid": "train:0002-0003-0003",
+          "gold": [
+            "từ hai địa cực tới xích đạo"
+          ],
+          "pred": "từ hai địa cực tới xích đạo"
+        },
+        {
+          "qid": "train:0002-0003-0005",
+          "gold": [
+            "thực vật hạt kín"
+          ],
+          "pred": "thực vật hạt kín"
+        },
+        {
+          "qid": "train:0002-0004-0009",
+          "gold": [
+            "kỷ Phấn trắng (kỷ Creta)"
+          ],
+          "pred": "kỷ Jura"
+        },
+        {
+          "qid": "train:0002-0005-0002",
+          "gold": [
+            "Anthophyta"
+          ],
+          "pred": "Anthophyta"
+        },
+        {
+          "qid": "train:0002-0005-0003",
+          "gold": [
+            "Angiospermae"
+          ],
+          "pred": "Angiospermae"
+        },
+        {
+          "qid": "train:0002-0007-0003",
+          "gold": [
+            "số lượng lá mầm"
+          ],
+          "pred": "tùy theo số lượng lá mầm của nó"
+        },
+        {
+          "qid": "train:0002-0008-0002",
+          "gold": [
+            "đa ngành"
+          ],
+          "pred": "thực vật hai lá mầm lại không phải như vậy (nhóm đa ngành)"
+        },
+        {
+          "qid": "train:0002-0010-0005",
+          "gold": [
+            "các rễ ngẫu nhiên mọc từ thân cây"
+          ],
+          "pred": "rễ phụ"
+        },
+        {
+          "qid": "train:0002-0011-0004",
+          "gold": [
+            "ở đầu ngọn hay ở nách lá"
+          ],
+          "pred": "trên các cành, nhánh có cấp cao hơn"
+        },
+        {
+          "qid": "train:0002-0018-0001",
+          "gold": [
+            "nội nhũ"
+          ],
+          "pred": "Các bộ phận đực và cái"
+        },
+        {
+          "qid": "train:0002-0020-0005",
+          "gold": [
+            "quả loại không nứt"
+          ],
+          "pred": "quả bế"
+        },
+        {
+          "qid": "train:0002-0021-0002",
+          "gold": [
+            "lúa, ngô, lúa mì, lúa mạch, kê, yến mạch, lúa mạch đen, mía, lúa miến"
+          ],
+          "pred": "lúa mì, thuốc lá, vừng, kê cao lương, đỗ tương, đại mạch, ngô, khoai lang, lúa gạo, thiết đậu"
+        },
+        {
+          "qid": "train:0003-0001-0005",
+          "gold": [
+            "các ảnh đồ họa, tạo ra âm thanh và hỗ trợ các thiết bị vào không qua bàn phím"
+          ],
+          "pred": "các ảnh đồ họa, tạo ra âm thanh và hỗ trợ các thiết bị vào không qua bàn phím (như là chạm vào màn hình)"
+        },
+        {
+          "qid": "train:0003-0003-0001",
+          "gold": [
+            "trò chơi trên máy tính"
+          ],
+          "pred": "khái niệm trò chơi trên máy tính"
+        },
+        {
+          "qid": "train:0003-0003-0003",
+          "gold": [
+            "từ giữa 1990 đến nay"
+          ],
+          "pred": "từ giữa 1990 đến nay"
+        },
+        {
+          "qid": "train:0003-0003-0004",
+          "gold": [
+            "giáo dục tại nhà cho trẻ nhỏ"
+          ],
+          "pred": "hỗ trợ rất nhiều tính năng mà sau này trở thành chuẩn cho phần mềm giáo dục chạy ở máy tính trong gia đình"
+        },
+        {
+          "qid": "train:0003-0004-0001",
+          "gold": [
+            "là các phần mềm được chiếu lên một bảng trắng lớn ở trước lớp và chạy đồng thời trên màn hình các máy tính khác trong phòng"
+          ],
+          "pred": "Một loại phần mềm giáo dục"
+        },
+        {
+          "qid": "train:0003-0005-0001",
+          "gold": [
+            "phải có chủ định lồng ghép các trò chơi máy tình và phần mềm giáo dục thành một sản phẩm"
+          ],
+          "pred": "phải có chủ định lồng ghép các trò chơi máy tình và phần mềm giáo dục thành một sản phẩm"
+        },
+        {
+          "qid": "train:0003-0006-0001",
+          "gold": [
+            "từ giữa những năm 1990"
+          ],
+          "pred": "từ giữa những năm 1990"
+        },
+        {
+          "qid": "train:0003-0006-0003",
+          "gold": [
+            "dạng CD-ROM"
+          ],
+          "pred": "CD-ROM"
+        },
+        {
+          "qid": "train:0003-0008-0003",
+          "gold": [
+            "quyết định những tài liệu học tập nào để phân phối, thu lượm kết quả và hiện thị quá trinh đến nhiệm vụ dạy học"
+          ],
+          "pred": "quyết định những tài liệu học tập nào để phân phối, thu lượm kết quả và hiện thị quá trinh đến nhiệm vụ dạy học"
+        },
+        {
+          "qid": "train:0004-0002-0002",
+          "gold": [
+            "ngôn ngữ thông dịch"
+          ],
+          "pred": "hợp ngữ"
+        },
+        {
+          "qid": "train:0004-0003-0001",
+          "gold": [
+            "đều có những tập chỉ thị mã máy riêng biệt"
+          ],
+          "pred": "những tập chỉ thị mã máy riêng biệt"
+        },
+        {
+          "qid": "train:0004-0004-0001",
+          "gold": [
+            "thay đổi rất lớn giữa các kiến trúc khác nhau hay các loại chỉ thị khác nhau"
+          ],
+          "pred": "Cách các bit được sắp xếp thay đổi rất lớn giữa các kiến trúc khác nhau hay các loại chỉ thị khác nhau."
+        },
+        {
+          "qid": "train:0004-0006-0001",
+          "gold": [
+            "giúp việc chuyển chương trình mã máy qua các mô hình máy tính khác nhau dễ dàng hơn rất nhiều"
+          ],
+          "pred": "Cách mạng tháng Mười Nga đã đem lại lợi ích cho nhân dân Nga."
+        },
+        {
+          "qid": "train:0006-0001-0005",
+          "gold": [
+            "Tokyo"
+          ],
+          "pred": "Gần 9,1 triệu cư dân sống tại trung tâm Tokyo"
+        },
+        {
+          "qid": "train:0006-0002-0003",
+          "gold": [
+            "Đế quốc Trung Quốc"
+          ],
+          "pred": "Triều Tiên"
+        }
+      ]
+    },
+    "hybrid_top3": {
+      "n": 2000,
+      "em": 0.436,
+      "em_ci95": [
+        0.4154,
+        0.4581
+      ],
+      "f1": 0.7051,
+      "f1_ci95": [
+        0.6888,
+        0.7203
+      ],
+      "mean_generated_tokens": 13.9,
+      "questions_per_second": 0.665,
+      "peak_gpu_gb": 11.21,
+      "examples": [
+        {
+          "qid": "train:0001-0005-0003",
+          "gold": [
+            "Tuyên bố Lãnh hải của chính phủ Trung Quốc trong đó đường cơ sở để tính lãnh hải bao gồm bờ biển hai quần đảo Tây Sa và Nam Sa trên biển Đông"
+          ],
+          "pred": "Tuyên bố Lãnh hải của chính phủ Trung Quốc trong đó đường cơ sở để tính lãnh hải bao gồm bờ biển hai quần đảo Tây Sa và Nam Sa trên biển Đông"
+        },
+        {
+          "qid": "train:0002-0001-0004",
+          "gold": [
+            "thực vật hạt trần"
+          ],
+          "pred": "Thực vật hạt trần"
+        },
+        {
+          "qid": "train:0002-0001-0005",
+          "gold": [
+            "năm 1827"
+          ],
+          "pred": "năm 1827"
+        },
+        {
+          "qid": "train:0002-0003-0003",
+          "gold": [
+            "từ hai địa cực tới xích đạo"
+          ],
+          "pred": "từ hai địa cực tới xích đạo"
+        },
+        {
+          "qid": "train:0002-0003-0005",
+          "gold": [
+            "thực vật hạt kín"
+          ],
+          "pred": "thực vật hạt kín"
+        },
+        {
+          "qid": "train:0002-0004-0009",
+          "gold": [
+            "kỷ Phấn trắng (kỷ Creta)"
+          ],
+          "pred": "kỷ Jura"
+        },
+        {
+          "qid": "train:0002-0005-0002",
+          "gold": [
+            "Anthophyta"
+          ],
+          "pred": "Anthophyta"
+        },
+        {
+          "qid": "train:0002-0005-0003",
+          "gold": [
+            "Angiospermae"
+          ],
+          "pred": "Angiospermae"
+        },
+        {
+          "qid": "train:0002-0007-0003",
+          "gold": [
+            "số lượng lá mầm"
+          ],
+          "pred": "tùy theo số lượng lá mầm của nó"
+        },
+        {
+          "qid": "train:0002-0008-0002",
+          "gold": [
+            "đa ngành"
+          ],
+          "pred": "thực vật hai lá mầm lại không phải như vậy (nhóm đa ngành)"
+        },
+        {
+          "qid": "train:0002-0010-0005",
+          "gold": [
+            "các rễ ngẫu nhiên mọc từ thân cây"
+          ],
+          "pred": "rễ phụ"
+        },
+        {
+          "qid": "train:0002-0011-0004",
+          "gold": [
+            "ở đầu ngọn hay ở nách lá"
+          ],
+          "pred": "trên các cành, nhánh có cấp cao hơn"
+        },
+        {
+          "qid": "train:0002-0018-0001",
+          "gold": [
+            "nội nhũ"
+          ],
+          "pred": "Các bào tử"
+        },
+        {
+          "qid": "train:0002-0020-0005",
+          "gold": [
+            "quả loại không nứt"
+          ],
+          "pred": "quả bế"
+        },
+        {
+          "qid": "train:0002-0021-0002",
+          "gold": [
+            "lúa, ngô, lúa mì, lúa mạch, kê, yến mạch, lúa mạch đen, mía, lúa miến"
+          ],
+          "pred": "lúa, ngô, lúa mì, lúa mạch, kê, yến mạch, lúa mạch đen, mía, lúa miến"
+        },
+        {
+          "qid": "train:0003-0001-0005",
+          "gold": [
+            "các ảnh đồ họa, tạo ra âm thanh và hỗ trợ các thiết bị vào không qua bàn phím"
+          ],
+          "pred": "các ảnh đồ họa, tạo ra âm thanh và hỗ trợ các thiết bị vào không qua bàn phím (như là chạm vào màn hình)"
+        },
+        {
+          "qid": "train:0003-0003-0001",
+          "gold": [
+            "trò chơi trên máy tính"
+          ],
+          "pred": "khái niệm trò chơi trên máy tính"
+        },
+        {
+          "qid": "train:0003-0003-0003",
+          "gold": [
+            "từ giữa 1990 đến nay"
+          ],
+          "pred": "từ giữa 1990 đến nay"
+        },
+        {
+          "qid": "train:0003-0003-0004",
+          "gold": [
+            "giáo dục tại nhà cho trẻ nhỏ"
+          ],
+          "pred": "hỗ trợ rất nhiều tính năng mà sau này trở thành chuẩn cho phần mềm giáo dục chạy ở máy tính trong gia đình"
+        },
+        {
+          "qid": "train:0003-0004-0001",
+          "gold": [
+            "là các phần mềm được chiếu lên một bảng trắng lớn ở trước lớp và chạy đồng thời trên màn hình các máy tính khác trong phòng"
+          ],
+          "pred": "Một loại phần mềm giáo dục"
+        },
+        {
+          "qid": "train:0003-0005-0001",
+          "gold": [
+            "phải có chủ định lồng ghép các trò chơi máy tình và phần mềm giáo dục thành một sản phẩm"
+          ],
+          "pred": "phải có chủ định lồng ghép các trò chơi máy tình và phần mềm giáo dục thành một sản phẩm"
+        },
+        {
+          "qid": "train:0003-0006-0001",
+          "gold": [
+            "từ giữa những năm 1990"
+          ],
+          "pred": "từ giữa những năm 1990"
+        },
+        {
+          "qid": "train:0003-0006-0003",
+          "gold": [
+            "dạng CD-ROM"
+          ],
+          "pred": "CD-ROM"
+        },
+        {
+          "qid": "train:0003-0008-0003",
+          "gold": [
+            "quyết định những tài liệu học tập nào để phân phối, thu lượm kết quả và hiện thị quá trinh đến nhiệm vụ dạy học"
+          ],
+          "pred": "quyết định những tài liệu học tập nào để phân phối, thu lượm kết quả và hiện thị quá trinh đến nhiệm vụ dạy học"
+        },
+        {
+          "qid": "train:0004-0002-0002",
+          "gold": [
+            "ngôn ngữ thông dịch"
+          ],
+          "pred": "hợp ngữ"
+        },
+        {
+          "qid": "train:0004-0003-0001",
+          "gold": [
+            "đều có những tập chỉ thị mã máy riêng biệt"
+          ],
+          "pred": "những tập chỉ thị mã máy riêng biệt"
+        },
+        {
+          "qid": "train:0004-0004-0001",
+          "gold": [
+            "thay đổi rất lớn giữa các kiến trúc khác nhau hay các loại chỉ thị khác nhau"
+          ],
+          "pred": "Cách các bit được sắp xếp thay đổi rất lớn giữa các kiến trúc khác nhau hay các loại chỉ thị khác nhau."
+        },
+        {
+          "qid": "train:0004-0006-0001",
+          "gold": [
+            "giúp việc chuyển chương trình mã máy qua các mô hình máy tính khác nhau dễ dàng hơn rất nhiều"
+          ],
+          "pred": "Vi chương trình tạo một giao diện ngôn ngữ máy thống nhất giữa các mô hình máy tính khác nhau"
+        },
+        {
+          "qid": "train:0006-0001-0005",
+          "gold": [
+            "Tokyo"
+          ],
+          "pred": "Vành đai Thái Bình Dương"
+        },
+        {
+          "qid": "train:0006-0002-0003",
+          "gold": [
+            "Đế quốc Trung Quốc"
+          ],
+          "pred": "châu Á"
+        }
+      ]
+    },
+    "paired": {
+      "hybrid_vs_closed_book": {
+        "em": {
+          "mean_diff": 0.3815,
+          "ci95": [
+            0.3596,
+            0.4038
+          ],
+          "better": 791,
+          "worse": 28,
+          "tied": 1181
+        },
+        "f1": {
+          "mean_diff": 0.4801,
+          "ci95": [
+            0.4608,
+            0.4985
+          ],
+          "better": 1543,
+          "worse": 194,
+          "tied": 263
+        }
+      },
+      "hybrid_vs_bm25": {
+        "em": {
+          "mean_diff": 0.0455,
+          "ci95": [
+            0.0317,
+            0.0589
+          ],
+          "better": 144,
+          "worse": 53,
+          "tied": 1803
+        },
+        "f1": {
+          "mean_diff": 0.0581,
+          "ci95": [
+            0.0455,
+            0.071
+          ],
+          "better": 314,
+          "worse": 153,
+          "tied": 1533
+        }
+      }
+    }
+  },
+  "decision": {
+    "rag_adopted": true,
+    "adr_0003_confirmed_downstream": true,
+    "evaluated_on": "held-out train articles (ADR-0006), not the test split",
+    "model": "Qwen/Qwen3.5-9B",
+    "k": 3
+  },
+  "environment": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "device": "cuda",
+    "gpu": "Tesla T4",
+    "libraries": {
+      "torch": "2.11.0+cu130",
+      "transformers": "5.24.0",
+      "bitsandbytes": "0.50.2",
+      "sentence_transformers": "5.7.0"
+    },
+    "runner": "kaggle"
+  },
+  "wall_time_s": 17440.3
+}
