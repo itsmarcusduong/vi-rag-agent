@@ -5,11 +5,21 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Results
+- M5 (#29): `results/m5_generation.json` (Kaggle T4, code `765d820`). Qwen3.5-9B (4-bit) on the hybrid
+  top-3 is selected on validation (F1 0.762) and, on 2,000 held-out train questions, reaches F1 0.705:
+  +0.480 [+0.461, +0.498] over closed-book and +0.058 [+0.045, +0.071] over BM25 top-3. Report
+  `docs/reports/v0.5.0.md`.
+
 ### Decided
+- ADR-0007: answer with Qwen3.5-9B (4-bit) over the hybrid top-3; RAG adopted; ADR-0003 confirmed
+  downstream.
 - ADR-0006 (#29): the HF test split has no gold answers, so M5 answer metrics use held-out train
   articles that share no passage with validation or test (protocol Amendment 1).
 
 ### Added
+- `scripts/report_m5.py` prints the M5 report tables from the results file; `tests/test_reports.py`
+  checks the report contains them unchanged.
 - `kaggle-collect` workflow (#38): hourly, and on demand, commits the output of `kaggle/<job>` kernels
   that completed after the `kaggle` workflow stopped waiting (for example after a manual
   "Save & Run All" on Kaggle). `scripts/kaggle_collect.py` checks that each result's `git_commit` is in
@@ -17,7 +27,7 @@ versioning: [SemVer](https://semver.org/).
 - M5 answer generation pipeline (#29): `qa.py` (SQuAD-style EM/F1 with NFC and syllable tokens),
   `generation.py` (prompts from the protocol, 4-bit `HFGenerator`), gold answers in the benchmark,
   `paired_cluster_difference` (bootstrap over passages), `scripts/run_generation.py` and the
-  `m5_generation` Kaggle job. No generation results yet: not measured.
+  `m5_generation` Kaggle job.
 - `tests/test_readme.py` (#32): fails when the README status misses the latest release, an extra is
   undocumented or a relative link is broken.
 
