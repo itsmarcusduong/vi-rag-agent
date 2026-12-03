@@ -5,6 +5,14 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-03
+
+M5: answer generation with open LLMs. Report: `docs/reports/v0.5.0.md`.
+
+### Documentation
+- Model licenses recorded in `docs/EVALUATION.md` (late, for models used since M3); README architecture
+  shows the measured pipeline instead of the original plan.
+
 ### Results
 - M5 (#29): `results/m5_generation.json` (Kaggle T4, code `765d820`). Qwen3.5-9B (4-bit) on the hybrid
   top-3 is selected on validation (F1 0.762) and, on 2,000 held-out train questions, reaches F1 0.705:
