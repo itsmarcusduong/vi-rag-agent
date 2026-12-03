@@ -35,6 +35,11 @@ URL. A queued kernel often starts only after it is run from the Kaggle editor:
    checks every `kaggle/<job>` branch; when the kernel is `COMPLETE` it downloads the declared outputs
    and commits them to the branch if they changed.
 
+GitHub runs scheduled workflows on a best-effort basis: between 2026-12-01 18:37 and 2026-12-03 13:20
+UTC only one of about 43 hourly runs started. If a result is late, run it by hand: Actions >
+kaggle-collect > Run workflow (optionally with the branch name). Tool scripts are taken from `main`,
+so this also works for branches cut before they existed.
+
 `scripts/kaggle_collect.py` accepts an output only if it is valid JSON whose `git_commit` is part of the
 branch, so a run of other code is never committed; outputs are copied all-or-nothing. A commit whose
 message contains `[kaggle fetch]` still collects the output immediately, without a new kernel version.

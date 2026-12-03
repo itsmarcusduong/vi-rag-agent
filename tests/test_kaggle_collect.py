@@ -73,3 +73,18 @@ def test_is_ancestor_uses_git(tmp_path, monkeypatch):
     ).stdout.strip()
     assert kc.is_ancestor(head)
     assert not kc.is_ancestor("0" * 40)
+
+
+def test_collect_workflow_runs_tools_from_main():
+    # kaggle/<job> branches may predate the tool scripts (run 46917644468); only the job registry
+    # is read from the branch itself.
+    workflow = (Path(__file__).parents[1] / ".github/workflows/kaggle-collect.yml").read_text(
+        "utf-8"
+    )
+    import re
+
+    used = set(re.findall(r"python (\S*scripts/\w+\.py)", workflow))
+    branch_scripts = {u for u in used if not u.startswith(".tools/")}
+    assert branch_scripts == {"scripts/kaggle_job.py"}
+    assert {".tools/scripts/kaggle_collect.py", ".tools/scripts/kaggle_log_tail.py"} <= used
+    assert "path: .tools" in workflow

@@ -22,6 +22,8 @@ versioning: [SemVer](https://semver.org/).
   undocumented or a relative link is broken.
 
 ### Changed
+- `kaggle-collect` runs its tool scripts from `main` (#40): it failed on `kaggle/m5_generation`, which was
+  cut before `kaggle_collect.py` existed. Docs note that scheduled runs are best-effort.
 - `kaggle` workflow (#38): on a QUEUED timeout, prints the kernel edit URL and the manual steps in the
   log and job summary; full git history checked out for the provenance check.
 - `run_generation.py` decides on held-out train articles instead of the answerless test split
