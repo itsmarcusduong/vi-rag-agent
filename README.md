@@ -3,7 +3,8 @@
 Vietnamese retrieval-augmented generation (RAG) and agentic question answering, built so that every
 claim comes with a measurement.
 
-> **Status: v0.5.0 released (M5, answer generation); next: M5.1 agent.** BM25, dense (FAISS) and
+> **Status: v0.5.0 released (M5, answer generation); M5.1 agent runs done, human faithfulness check
+> and report pending.** BM25, dense (FAISS) and
 > hybrid (RRF) retrieval, a reranking study and an end-to-end answer-generation study are measured.
 > Numbers below are filled in only from real runs committed under `results/` (see
 > [docs/EVALUATION.md](docs/EVALUATION.md)).
