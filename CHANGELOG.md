@@ -5,6 +5,10 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Results
+- M5.1 runs (#44): `results/m51_agent.json` (Kaggle T4, code `85e7ab7`, model revision `c202236`), all
+  stages OK, both reproduction gates exact. Report pending the human faithfulness check.
+
 ### Added
 - M5.1 protocol `docs/protocols/m51_agent.md` (#44): plain RAG (P0), plain RAG with abstention (P1)
   and a LangGraph agent with up to 2 extra searches (A1); overall F1 with unanswerable questions,
@@ -13,10 +17,14 @@ versioning: [SemVer](https://semver.org/).
   searches and 4 LLM calls), SQuAD 2.0-style `overall_scores`, `grounded` and `is_abstention` in `qa.py`,
   P1 and agent prompts in `generation.py`, `scripts/run_agent.py` (two reproduction gates, per-question
   predictions saved, model revision read from the HF snapshot path) and the `m51_agent` Kaggle job.
+- `scripts/faithfulness_sheet.py` builds the blind M5.1 human-check sheet locally;
+  `scripts/faithfulness_score.py` scores it (Wilson CIs, agreement with the automatic check) and writes
+  the committed labels file with ids only (#44).
 
 ### Changed
 - `agent` extra pinned to `langgraph==1.2.25` (#44); `heldout_pool` can return unanswerable questions.
 - CI installs the `agent` extra so the agent tests run instead of being skipped (#44).
+- `local/` is git-ignored for working files that contain dataset text.
 
 ## [0.5.0] - 2026-12-03
 

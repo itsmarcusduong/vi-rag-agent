@@ -232,3 +232,6 @@ indexes/
 .env.*
 !.env.example
 results/tmp/
+
+# Local working files (e.g. the M5.1 faithfulness sheet, which contains dataset text)
+local/
