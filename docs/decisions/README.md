@@ -13,3 +13,4 @@ ADR-0001 to ADR-0003 were written on 2026-11-22 to record decisions already in f
 | [0005](ADR-0005-no-reranker.md) | No reranker on top of the hybrid (M4) | Accepted |
 | [0006](ADR-0006-m5-heldout-from-train.md) | M5 answers evaluated on held-out train articles (test split has no answers) | Accepted |
 | [0007](ADR-0007-m5-answering-configuration.md) | Answer with Qwen3.5-9B (4-bit) over the hybrid top-3; RAG adopted | Accepted |
+| [0008](ADR-0008-m51-plain-rag-with-abstention.md) | Plain RAG with abstention (P1); agent not adopted (it never searched) | Accepted |
