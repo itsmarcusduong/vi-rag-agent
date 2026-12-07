@@ -52,6 +52,21 @@ def parse_action(text: str) -> tuple[str, str, bool]:
     return "answer", "", False
 
 
+def parse_query(text: str, question: str) -> tuple[str, bool]:
+    """A2 query from a model output: (query, valid_format).
+
+    ``TÌM: q`` gives q; otherwise the first non-empty line is the query (invalid format); an empty
+    query falls back to the question text.
+    """
+    action, payload, has_prefix = parse_action(text)
+    if action == "search":
+        return payload, True
+    first = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")
+    if has_prefix:  # "TRẢ LỜI: ..." instead of a query
+        first = payload
+    return (first or question), False
+
+
 class AgentState(TypedDict):
     messages: list[dict]
     shown: list[str]  # doc ids, in the order they were numbered

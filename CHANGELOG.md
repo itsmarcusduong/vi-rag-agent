@@ -9,6 +9,14 @@ versioning: [SemVer](https://semver.org/).
 - M5.2 protocol `docs/protocols/m52_search.md` (#50): forced model-written search (A2) and the agent
   from the top-1 passage (A3) against plain RAG with abstention (P1), with a top-6 control (C6),
   gold-passage-shown diagnostics and the M5.1 decision rule. Merged before any run.
+- M5.2 code (#50): `scripts/run_search.py` (gates: retrieval 0.8054 and P1 = M5.1 on validation;
+  C6, A2 with batched query writing, A3 from the top-1; gold-passage-shown, search rate and query
+  validity), `SYSTEM_QUERY` and `build_query_messages` in `generation.py`, `parse_query` in `agent.py`,
+  and the `m52_search` Kaggle job.
+
+### Changed
+- `run_agent.load_context` holds the M5.1 data loading and sampling so M5.2 draws exactly the same
+  questions (#50).
 
 ## [0.6.0] - 2026-12-08
 

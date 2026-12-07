@@ -15,6 +15,7 @@ import time
 import traceback
 from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -175,6 +176,86 @@ def decide(diff: dict, p50_agent: float | None, p50_plain: float | None) -> dict
     }
 
 
+def load_context(payload: dict) -> SimpleNamespace:
+    """Load ViQuAD, draw the M5.1 samples and build hybrid runs (shared by M5.1 and M5.2).
+
+    Adds samples/dataset/first_stage to ``payload``. Raises on any problem; the caller records the
+    load stage as FAILED.
+    """
+    bench = load_viquad()
+    doc_ids = list(bench.corpus)
+    texts = [bench.corpus[d] for d in doc_ids]
+    golds = {**bench.answers["validation"], **bench.answers["train"]}
+    groups = {q: next(iter(r)) for s in ("validation", "train") for q, r in bench.qrels[s].items()}
+    questions = {**bench.queries["validation"], **bench.queries["train"]}
+    val_ans_q, val_rel = bench.subset("validation", True)
+    val_un_q, _ = bench.subset("validation", False)
+
+    # M5 samples, drawn exactly as in scripts/run_generation.py (validation first, seed 0).
+    rng0 = np.random.default_rng(0)
+    m5_val = sample_ids([q for q in val_ans_q if golds.get(q)], M5_VAL_N, rng0)
+    pool_ans, excluded = heldout_pool(bench, golds)
+    m5_held = sample_ids(pool_ans, M5_HELD_N, rng0)
+    pool_un, _ = heldout_pool(bench, golds, answerable=False)
+
+    rng = np.random.default_rng(SEED)
+    val_ans = sample_ids(m5_val, N_VAL_ANS, rng)
+    val_un = sample_ids(list(val_un_q), N_VAL_UN, rng)
+    held_ans = sample_ids(m5_held, N_HELD_ANS, rng)
+    held_un = sample_ids(pool_un, N_HELD_UN, rng)
+    val_set = sorted(val_ans + val_un)
+    held_set = sorted(held_ans + held_un)
+    lat_set = sample_ids(val_set, N_LATENCY, rng)
+    for name, ids in (("validation", val_set), ("heldout", held_set), ("m5_val", m5_val)):
+        if not ids:
+            raise ValueError(f"empty sample: {name}")
+    payload["samples"] = {
+        "seed": SEED,
+        "validation_answerable": len(val_ans),
+        "validation_unanswerable": len(val_un),
+        "heldout_answerable": len(held_ans),
+        "heldout_unanswerable": len(held_un),
+        "latency_subset": len(lat_set),
+        "pools": {
+            "validation_unanswerable": len(val_un_q),
+            "heldout_answerable": len(pool_ans),
+            "heldout_unanswerable": len(pool_un),
+            "train_articles_excluded": excluded,
+        },
+    }
+    payload["dataset"] = {"hf_id": HF_DATASET, **bench.stats()}
+
+    bm25 = BM25Retriever(doc_ids, texts, BM25Params(1.5, 0.75))
+    need = sorted(set(val_ans_q) | set(m5_val) | set(val_set) | set(held_set))
+    e5 = ENCODERS["multilingual-e5-base"]
+    p_emb, q_emb, e5_stats = encode_all(e5, texts, {"q": [questions[q] for q in need]})
+    dense = DenseRetriever(doc_ids, p_emb, backend="faiss")
+    hybrid_runs = {}
+    for q, h in zip(need, dense.search_embeddings(q_emb["q"], k=DEPTH), strict=True):
+        lexical = [d for d, _ in bm25.search(questions[q], k=DEPTH)]
+        fused = reciprocal_rank_fusion([lexical, [d for d, _ in h]], k=RRF_K, top_n=DEPTH)
+        hybrid_runs[q] = [d for d, _ in fused]
+    payload["first_stage"] = {"e5": e5_stats, "rrf_k": RRF_K, "top_k": TOP_K}
+    return SimpleNamespace(
+        bench=bench,
+        golds=golds,
+        groups=groups,
+        questions=questions,
+        val_ans_q=val_ans_q,
+        val_rel=val_rel,
+        m5_val=m5_val,
+        val_ans=val_ans,
+        val_un=val_un,
+        val_set=val_set,
+        held_set=held_set,
+        lat_set=lat_set,
+        bm25=bm25,
+        dense=dense,
+        e5=e5,
+        hybrid_runs=hybrid_runs,
+    )
+
+
 def main() -> int:
     started = datetime.now(timezone.utc)
     status: dict[str, str] = {}
@@ -208,62 +289,12 @@ def main() -> int:
 
     # ---------------- load ----------------
     try:
-        bench = load_viquad()
-        doc_ids = list(bench.corpus)
-        texts = [bench.corpus[d] for d in doc_ids]
-        golds = {**bench.answers["validation"], **bench.answers["train"]}
-        groups = {
-            q: next(iter(r)) for s in ("validation", "train") for q, r in bench.qrels[s].items()
-        }
-        questions = {**bench.queries["validation"], **bench.queries["train"]}
-        val_ans_q, val_rel = bench.subset("validation", True)
-        val_un_q, _ = bench.subset("validation", False)
-
-        # M5 samples, drawn exactly as in scripts/run_generation.py (validation first, seed 0).
-        rng0 = np.random.default_rng(0)
-        m5_val = sample_ids([q for q in val_ans_q if golds.get(q)], M5_VAL_N, rng0)
-        pool_ans, excluded = heldout_pool(bench, golds)
-        m5_held = sample_ids(pool_ans, M5_HELD_N, rng0)
-        pool_un, _ = heldout_pool(bench, golds, answerable=False)
-
-        rng = np.random.default_rng(SEED)
-        val_ans = sample_ids(m5_val, N_VAL_ANS, rng)
-        val_un = sample_ids(list(val_un_q), N_VAL_UN, rng)
-        held_ans = sample_ids(m5_held, N_HELD_ANS, rng)
-        held_un = sample_ids(pool_un, N_HELD_UN, rng)
-        val_set = sorted(val_ans + val_un)
-        held_set = sorted(held_ans + held_un)
-        lat_set = sample_ids(val_set, N_LATENCY, rng)
-        for name, ids in (("validation", val_set), ("heldout", held_set), ("m5_val", m5_val)):
-            if not ids:
-                raise ValueError(f"empty sample: {name}")
-        payload["samples"] = {
-            "seed": SEED,
-            "validation_answerable": len(val_ans),
-            "validation_unanswerable": len(val_un),
-            "heldout_answerable": len(held_ans),
-            "heldout_unanswerable": len(held_un),
-            "latency_subset": len(lat_set),
-            "pools": {
-                "validation_unanswerable": len(val_un_q),
-                "heldout_answerable": len(pool_ans),
-                "heldout_unanswerable": len(pool_un),
-                "train_articles_excluded": excluded,
-            },
-        }
-        payload["dataset"] = {"hf_id": HF_DATASET, **bench.stats()}
-
-        bm25 = BM25Retriever(doc_ids, texts, BM25Params(1.5, 0.75))
-        need = sorted(set(val_ans_q) | set(m5_val) | set(val_set) | set(held_set))
-        e5 = ENCODERS["multilingual-e5-base"]
-        p_emb, q_emb, e5_stats = encode_all(e5, texts, {"q": [questions[q] for q in need]})
-        dense = DenseRetriever(doc_ids, p_emb, backend="faiss")
-        hybrid_runs = {}
-        for q, h in zip(need, dense.search_embeddings(q_emb["q"], k=DEPTH), strict=True):
-            lexical = [d for d, _ in bm25.search(questions[q], k=DEPTH)]
-            fused = reciprocal_rank_fusion([lexical, [d for d, _ in h]], k=RRF_K, top_n=DEPTH)
-            hybrid_runs[q] = [d for d, _ in fused]
-        payload["first_stage"] = {"e5": e5_stats, "rrf_k": RRF_K, "top_k": TOP_K}
+        ctx = load_context(payload)
+        bench, golds, groups, questions = ctx.bench, ctx.golds, ctx.groups, ctx.questions
+        val_ans_q, val_rel, m5_val = ctx.val_ans_q, ctx.val_rel, ctx.m5_val
+        val_ans, val_un, val_set, held_set = ctx.val_ans, ctx.val_un, ctx.val_set, ctx.held_set
+        lat_set, bm25, dense, e5 = ctx.lat_set, ctx.bm25, ctx.dense, ctx.e5
+        hybrid_runs = ctx.hybrid_runs
         status["load"] = "OK"
     except Exception as exc:
         status["load"] = f"FAILED: {type(exc).__name__}: {exc}"
