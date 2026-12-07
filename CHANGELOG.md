@@ -5,6 +5,10 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-08
+
+M5.1: agent vs plain RAG. Report: `docs/reports/v0.6.0.md`.
+
 ### Results
 - M5.1 runs (#44): `results/m51_agent.json` (Kaggle T4, code `85e7ab7`, model revision `c202236`), all
   stages OK, both reproduction gates exact. P1 (plain RAG with abstention) beats P0 by +0.087 overall F1
