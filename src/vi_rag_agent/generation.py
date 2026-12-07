@@ -26,6 +26,24 @@ SYSTEM_AGENT = (
     "để tìm thêm đoạn văn (tối đa 2 lần). Nếu vẫn không có câu trả lời, viết "
     '"TRẢ LỜI: không có câu trả lời". Không giải thích.'
 )
+# M5.2 (docs/protocols/m52_search.md): forced query writing for variant A2
+SYSTEM_QUERY = (
+    "Bạn là trợ lý tìm kiếm tiếng Việt. Dựa vào câu hỏi và các đoạn văn đã có, viết một truy vấn "
+    "tìm kiếm mới, ngắn, để tìm đoạn văn chứa câu trả lời. Viết đúng một dòng "
+    '"TÌM: <truy vấn>". Không giải thích.'
+)
+QUERY_MAX_NEW_TOKENS = 32
+
+
+def build_query_messages(question: str, passages: Sequence[str]) -> list[dict]:
+    """A2 step 1: the P1 user message without the trailing 'Trả lời:'."""
+    context = format_passages(passages)
+    return [
+        {"role": "system", "content": SYSTEM_QUERY},
+        {"role": "user", "content": f"Đoạn văn:\n{context}\n\nCâu hỏi: {question}"},
+    ]
+
+
 MAX_PASSAGE_CHARS = 1200
 MAX_NEW_TOKENS = 48
 
