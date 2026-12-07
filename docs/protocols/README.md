@@ -11,3 +11,4 @@ Changing a protocol after a run means writing a new protocol for a new run.
 | [m4_rerank.md](m4_rerank.md) | M4 | yes (this PR, before the Kaggle run) |
 | [m5_generation.md](m5_generation.md) | M5 | yes (PR before the Kaggle run) |
 | [m51_agent.md](m51_agent.md) | M5.1 | yes (#44, PR before the Kaggle run) |
+| [m52_search.md](m52_search.md) | M5.2 | yes (#50, PR before the Kaggle run) |
