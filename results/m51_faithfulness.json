@@ -1,0 +1,33 @@
+{
+  "n_items": 100,
+  "labels_allowed": [
+    "supported",
+    "partial",
+    "unsupported"
+  ],
+  "systems": {
+    "A1": {
+      "n": 50,
+      "supported": 49,
+      "partial": 1,
+      "unsupported": 0,
+      "supported_rate": 0.98,
+      "supported_ci95": [
+        0.895,
+        0.9965
+      ]
+    },
+    "P1": {
+      "n": 50,
+      "supported": 50,
+      "partial": 0,
+      "unsupported": 0,
+      "supported_rate": 1.0,
+      "supported_ci95": [
+        0.9287,
+        1.0
+      ]
+    }
+  },
+  "agreement_with_auto_grounded": 0.94
+}

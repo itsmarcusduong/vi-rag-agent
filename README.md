@@ -3,8 +3,8 @@
 Vietnamese retrieval-augmented generation (RAG) and agentic question answering, built so that every
 claim comes with a measurement.
 
-> **Status: v0.5.0 released (M5, answer generation); M5.1 agent runs done, human faithfulness check
-> and report pending.** BM25, dense (FAISS) and
+> **Status: v0.5.0 released; M5.1 (agent vs plain RAG) results and report are in, v0.6.0 release
+> pending.** BM25, dense (FAISS) and
 > hybrid (RRF) retrieval, a reranking study and an end-to-end answer-generation study are measured.
 > Numbers below are filled in only from real runs committed under `results/` (see
 > [docs/EVALUATION.md](docs/EVALUATION.md)).
@@ -24,11 +24,11 @@ Current system (measured, v0.5.0):
 ```text
 question ──► BM25 ─┐
                    ├─ RRF (k = 10) ──► top-3 passages ──► Qwen3.5-9B, 4-bit (local, transformers) ──► answer
-question ──► e5 ───┘   ADR-0003                            ADR-0007
+question ──► e5 ───┘   ADR-0003                     ADR-0007, prompt with abstention (ADR-0008)
 ```
 
-Planned: a tool-using agent compared with this plain RAG pipeline (M5.1), then a FastAPI service and
-Docker image (M6). A cross-encoder reranker was measured and not adopted (ADR-0005).
+Planned: a FastAPI service and Docker image (M6). Measured and not adopted: a cross-encoder reranker
+(ADR-0005) and a LangGraph search agent (ADR-0008).
 
 ## Results
 
@@ -98,6 +98,24 @@ retriever's M3 advantage holds once answers are scored. Three passages tie five 
 gold passage alone (validation), F1 reaches 0.865, which bounds what better retrieval could add. Cost:
 about 1.5 s per question and 11.2 GB of GPU memory on a T4, too large for a 4 GB local GPU (M6 will decide
 serving).
+
+**Agent vs plain RAG (M5.1, [report](docs/reports/v0.6.0.md), [ADR-0008](docs/decisions/ADR-0008-m51-plain-rag-with-abstention.md)).**
+Same reader and retriever; the question set now includes unanswerable questions, scored SQuAD 2.0 style
+(credit for abstaining only when there is no answer). The agent (LangGraph, up to 2 extra searches) was
+compared with plain RAG that may abstain. Numbers come from
+[`results/m51_agent.json`](results/m51_agent.json) and the blind human check
+[`results/m51_faithfulness.json`](results/m51_faithfulness.json).
+
+| Held-out (1,500, incl. unanswerable) | overall F1 [95% CI] | answerable F1 | abstains on unanswerable | searches / q | p50 s | human: supported |
+|---|---|---|---|---|---|---|
+| P1 + abstention (selected) | 0.560 [0.537, 0.584] | 0.688 | 30.4% | 0.00 | 1.83 | 100.0% |
+| A1 agent (LangGraph) | 0.546 [0.524, 0.570] | 0.617 | 40.4% | 0.00 | 2.44 | 98.0% |
+
+Findings: allowing abstention helps (+0.087 overall F1 over the M5 prompt on validation), but the system
+catches only about 30% of unanswerable questions. The agent was **not adopted**: it ties plain RAG
+(-0.014 [-0.030, +0.003]) and, with three passages already in its prompt, it **never chose to search**
+in 2,400 questions, so the value of extra retrieval is still untested. Answers are grounded: 99 of 100
+human-checked answers are supported by the passages shown.
 
 ## Quick start (development)
 

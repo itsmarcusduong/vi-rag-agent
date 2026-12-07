@@ -7,7 +7,13 @@ versioning: [SemVer](https://semver.org/).
 
 ### Results
 - M5.1 runs (#44): `results/m51_agent.json` (Kaggle T4, code `85e7ab7`, model revision `c202236`), all
-  stages OK, both reproduction gates exact. Report pending the human faithfulness check.
+  stages OK, both reproduction gates exact. P1 (plain RAG with abstention) beats P0 by +0.087 overall F1
+  on validation; on held-out the agent ties P1 (-0.014 [-0.030, +0.003]) and never searched: not
+  adopted. Human blind check (`results/m51_faithfulness.json`): 99 of 100 answers supported. Report
+  `docs/reports/v0.6.0.md`.
+
+### Decided
+- ADR-0008 (#44): answer with plain RAG plus abstention (P1); agent not adopted.
 
 ### Added
 - M5.1 protocol `docs/protocols/m51_agent.md` (#44): plain RAG (P0), plain RAG with abstention (P1)
@@ -20,6 +26,8 @@ versioning: [SemVer](https://semver.org/).
 - `scripts/faithfulness_sheet.py` builds the blind M5.1 human-check sheet locally;
   `scripts/faithfulness_score.py` scores it (Wilson CIs, agreement with the automatic check) and writes
   the committed labels file with ids only (#44).
+- `scripts/report_m51.py` prints the M5.1 report and README tables; `tests/test_reports.py` checks them.
+- `docs/annotations/m51_faithfulness_labels.csv`: the author's blind labels (question id, token, label).
 
 ### Changed
 - `agent` extra pinned to `langgraph==1.2.25` (#44); `heldout_pool` can return unanswerable questions.

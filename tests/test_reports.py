@@ -29,3 +29,30 @@ def test_m5_readme_tables_match_results():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for table in report_m5.readme_tables(results):
         assert table in readme
+
+
+_spec51 = importlib.util.spec_from_file_location("report_m51", ROOT / "scripts" / "report_m51.py")
+report_m51 = importlib.util.module_from_spec(_spec51)
+_spec51.loader.exec_module(report_m51)
+
+
+def _m51():
+    load = lambda name: json.loads((ROOT / "results" / name).read_text(encoding="utf-8"))  # noqa: E731
+    return load("m51_agent.json"), load("m51_faithfulness.json")
+
+
+def test_m51_report_and_readme_tables_match_results():
+    r, f = _m51()
+    report = (ROOT / "docs" / "reports" / "v0.6.0.md").read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for table in report_m51.tables(r, f):
+        assert table in report
+    for table in report_m51.readme_tables(r, f):
+        assert table in readme
+
+
+def test_m51_tables_change_when_results_change():
+    r, f = _m51()
+    report = (ROOT / "docs" / "reports" / "v0.6.0.md").read_text(encoding="utf-8")
+    f["systems"]["A1"]["supported"] -= 1
+    assert any(table not in report for table in report_m51.tables(r, f))
