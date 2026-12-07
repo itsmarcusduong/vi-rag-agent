@@ -5,6 +5,11 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- M5.2 protocol `docs/protocols/m52_search.md` (#50): forced model-written search (A2) and the agent
+  from the top-1 passage (A3) against plain RAG with abstention (P1), with a top-6 control (C6),
+  gold-passage-shown diagnostics and the M5.1 decision rule. Merged before any run.
+
 ## [0.6.0] - 2026-12-08
 
 M5.1: agent vs plain RAG. Report: `docs/reports/v0.6.0.md`.

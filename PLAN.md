@@ -14,6 +14,7 @@ milestone. Status is updated only with a link to evidence.
 | M4.1 Cheaper reranking (optional) | v0.4.1 | new protocol: bge-reranker-v2-m3 on the top 10 / 20 under the same 300 ms p95 limit | Planned |
 | M5 Answer generation | v0.5.0 | protocol `docs/protocols/m5_generation.md` merged first; three open LLMs (4-bit, T4) compared on validation; context ablation; downstream check of ADR-0003; decision rule applied once on held-out train articles (ADR-0006, the test split has no answers); report | Done - #29, `results/m5_generation.json`, ADR-0006, ADR-0007 |
 | M5.1 Agent | v0.6.0 | agent (tool use) vs plain RAG on the same questions, with cost and latency; faithfulness on a checked sample | Done - #44, `results/m51_agent.json`, human check `results/m51_faithfulness.json`, ADR-0008 (agent not adopted) |
+| M5.2 Search | v0.7.0 | does extra retrieval help? forced model-written search (A2) and agent from top-1 (A3) vs plain RAG with abstention (P1) | In progress (#50), protocol `docs/protocols/m52_search.md` |
 | M6 Serving + release | v1.0.0 | FastAPI service and Docker image run from a clean clone; README quick start verified; final report | Planned |
 
 Out of scope unless requested: open-domain distractor corpus, encoder fine-tuning (would need a split
