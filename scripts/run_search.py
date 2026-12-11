@@ -94,7 +94,10 @@ def main() -> int:
         "latency": {},
     }
 
+    holder: dict = {}
+
     def finish(code: int) -> int:
+        payload["oom_splits"] = getattr(holder.get("gen"), "oom_splits", None)
         payload["environment"] = {
             "python": sys.version.split()[0],
             "platform": platform.platform(),
@@ -160,6 +163,7 @@ def main() -> int:
     # ---------------- gate 2: P1 on validation reproduces M5.1 ----------------
     try:
         gen = make_generator(MODEL)
+        holder["gen"] = gen
         payload["model_revision"] = getattr(gen, "revision", None)
         val, val_s = {}, {}
         val["P1"], val_s["P1"] = run_plain(ctx.val_set, TOP_K)

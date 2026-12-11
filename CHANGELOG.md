@@ -15,6 +15,9 @@ versioning: [SemVer](https://semver.org/).
   and the `m52_search` Kaggle job.
 
 ### Changed
+- Generation splits a batch in half and retries when the GPU runs out of memory, and the Kaggle kernel
+  sets `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` (#53). The first M5.2 run passed both gates,
+  validation and latency, then ran out of memory in the held-out stage (A2 answer over 6 passages).
 - `run_agent.load_context` holds the M5.1 data loading and sampling so M5.2 draws exactly the same
   questions (#50).
 
