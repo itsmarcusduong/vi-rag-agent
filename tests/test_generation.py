@@ -71,3 +71,44 @@ def test_revision_from_path():
     assert revision_from_path("C:\\hf\\snapshots\\abc\\config.json") == "abc"
     assert revision_from_path("/some/local/dir/config.json") is None
     assert revision_from_path(None) is None
+
+
+class FakeOOM(Exception):
+    pass
+
+
+def test_run_with_oom_split_keeps_order_and_splits_until_it_fits():
+    from vi_rag_agent.generation import run_with_oom_split
+
+    calls, splits = [], []
+
+    def run(items):
+        calls.append(list(items))
+        if len(items) > 2:  # only batches of at most 2 fit in "memory"
+            raise FakeOOM
+        return [x * 10 for x in items]
+
+    out = run_with_oom_split(
+        run, [1, 2, 3, 4, 5], lambda e: isinstance(e, FakeOOM), lambda: splits.append(1)
+    )
+    assert out == [10, 20, 30, 40, 50]
+    assert calls[0] == [1, 2, 3, 4, 5] and [1, 2] in calls and [4, 5] in calls
+    assert len(splits) == 2  # [1..5] -> [1,2] + [3,4,5] -> [3] + [4,5]
+
+
+def test_run_with_oom_split_reraises_other_errors_and_single_item_oom():
+    import pytest
+
+    from vi_rag_agent.generation import run_with_oom_split
+
+    def other(items):
+        raise ValueError("bad input")
+
+    with pytest.raises(ValueError):
+        run_with_oom_split(other, [1, 2], lambda e: isinstance(e, FakeOOM))
+
+    def always_oom(items):
+        raise FakeOOM
+
+    with pytest.raises(FakeOOM):
+        run_with_oom_split(always_oom, [1, 2, 3], lambda e: isinstance(e, FakeOOM))

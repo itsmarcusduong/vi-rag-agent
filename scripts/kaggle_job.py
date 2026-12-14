@@ -92,6 +92,8 @@ def sh(*args):
 
 
 os.environ["VI_RAG_RUNNER"] = "kaggle"
+# Less fragmentation on the 15 GB T4 (M5.2 held-out ran out of memory, #53).
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 sh("git", "clone", "--quiet", REPO_URL, "/tmp/repo")
 os.chdir("/tmp/repo")
 sh("git", "checkout", "--quiet", SHA)

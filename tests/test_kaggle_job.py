@@ -79,3 +79,9 @@ def test_outputs_are_copied_even_when_the_script_fails(tmp_path):
     assert any(
         "SCRIPT" in ast.unparse(t.body) and "shutil.copy" in ast.unparse(t.finalbody) for t in tries
     )
+
+
+def test_kernel_sets_expandable_segments_before_running(tmp_path):
+    code = (kaggle_job.build("m52_search", SHA, "u", tmp_path / "k") / "run.py").read_text("utf-8")
+    env = code.index("PYTORCH_CUDA_ALLOC_CONF")
+    assert "expandable_segments:True" in code and env < code.index("sh(sys.executable, SCRIPT)")

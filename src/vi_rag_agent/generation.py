@@ -94,6 +94,23 @@ def clean_answer(text: str) -> str:
     return ""
 
 
+def run_with_oom_split(run, items: list, is_oom, on_oom=lambda: None) -> list:
+    """``run(items)``; if it raises an out-of-memory error, retry each half separately.
+
+    Results keep the input order. A single item that still runs out of memory re-raises.
+    """
+    try:
+        return run(items)
+    except Exception as exc:
+        if not is_oom(exc) or len(items) <= 1:
+            raise
+    on_oom()
+    mid = len(items) // 2
+    return run_with_oom_split(run, items[:mid], is_oom, on_oom) + run_with_oom_split(
+        run, items[mid:], is_oom, on_oom
+    )
+
+
 class HFGenerator:  # pragma: no cover - needs a GPU and model weights
     """4-bit NF4 chat model with greedy decoding and thinking disabled."""
 
@@ -108,6 +125,7 @@ class HFGenerator:  # pragma: no cover - needs a GPU and model weights
 
         self.model_name = model_name
         self.batch_size = batch_size
+        self.oom_splits = 0
         quant = BitsAndBytesConfig(
             load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float16
         )
@@ -141,15 +159,19 @@ class HFGenerator:  # pragma: no cover - needs a GPU and model weights
     def generate(
         self, batch_messages: list[list[dict]], max_new_tokens: int = MAX_NEW_TOKENS
     ) -> tuple[list[str], list[int]]:
-        """Answers (raw text) and generated token counts, in input order."""
+        """Answers (raw text) and generated token counts, in input order.
+
+        A batch that runs out of GPU memory is split in half and retried (M5.2 held-out OOM);
+        ``self.oom_splits`` counts the splits.
+        """
         import torch
 
         texts = [self._render(m) for m in batch_messages]
         order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
         outputs: list[str] = [""] * len(texts)
         n_tokens: list[int] = [0] * len(texts)
-        for start in range(0, len(order), self.batch_size):
-            idx = order[start : start + self.batch_size]
+
+        def run(idx: list[int]) -> list[tuple[str, int]]:
             enc = self.tokenizer([texts[i] for i in idx], return_tensors="pt", padding=True).to(0)
             with torch.inference_mode():
                 out = self.model.generate(
@@ -159,11 +181,26 @@ class HFGenerator:  # pragma: no cover - needs a GPU and model weights
                     pad_token_id=self.tokenizer.pad_token_id,
                 )
             new = out[:, enc["input_ids"].shape[1] :]
-            for j, i in enumerate(idx):
+            result = []
+            for j in range(len(idx)):
                 ids = new[j]
                 ids = ids[ids != self.tokenizer.pad_token_id]
-                n_tokens[i] = int(ids.shape[0])
-                outputs[i] = self.tokenizer.decode(ids, skip_special_tokens=True)
+                result.append(
+                    (self.tokenizer.decode(ids, skip_special_tokens=True), int(ids.shape[0]))
+                )
+            return result
+
+        def on_oom() -> None:
+            self.oom_splits += 1
+            torch.cuda.empty_cache()
+
+        for start in range(0, len(order), self.batch_size):
+            idx = order[start : start + self.batch_size]
+            results = run_with_oom_split(
+                run, idx, lambda e: isinstance(e, torch.OutOfMemoryError), on_oom
+            )
+            for i, (text, n) in zip(idx, results, strict=True):
+                outputs[i], n_tokens[i] = text, n
         return outputs, n_tokens
 
     def close(self) -> None:
