@@ -15,6 +15,10 @@ versioning: [SemVer](https://semver.org/).
   and the `m52_search` Kaggle job.
 
 ### Changed
+- Long runs log their progress (#55): `vi_rag_agent.progress` prints timestamped lines and, at least once a
+  minute, done/total, rate and ETA for every generation call, agent loop and latency loop; the M5.1 and
+  M5.2 scripts log each stage, the data and model loading and both gate values; the Kaggle kernel runs
+  the script with `PYTHONUNBUFFERED=1`, so these lines appear while it runs instead of at exit.
 - Generation splits a batch in half and retries when the GPU runs out of memory, and the Kaggle kernel
   sets `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` (#53). The first M5.2 run passed both gates,
   validation and latency, then ran out of memory in the held-out stage (A2 answer over 6 passages).

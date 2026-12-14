@@ -34,6 +34,7 @@ from vi_rag_agent.generation import (  # noqa: E402
     build_query_messages,
     clean_answer,
 )
+from vi_rag_agent.progress import Progress, log  # noqa: E402
 from vi_rag_agent.qa import grounded, overall_scores  # noqa: E402
 
 OUT = Path("results/m52_search.json")
@@ -110,12 +111,15 @@ def main() -> int:
         OUT.parent.mkdir(parents=True, exist_ok=True)
         OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(json.dumps({"stage_status": status}, indent=2), flush=True)
+        log(f"finished with exit code {code}, results in {OUT}")
         return code
 
     # ---------------- load (the M5.1 samples, same draws) ----------------
+    log("stage: load (the M5.1 samples, same draws)")
     try:
         ctx = ra.load_context(payload)
         status["load"] = "OK"
+        log("stage load: OK")
     except Exception as exc:
         status["load"] = f"FAILED: {type(exc).__name__}: {exc}"
         traceback.print_exc()
@@ -124,13 +128,16 @@ def main() -> int:
     runs = ctx.hybrid_runs
 
     # ---------------- gate 1: retrieval ----------------
+    log("stage: gate 1: retrieval")
     ref_mrr, ref_f1 = references()
     gate, _ = score({q: runs[q] for q in ctx.val_ans_q}, ctx.val_rel)
     payload["gates"] = {"retrieval": {"target": ref_mrr, "reproduced": gate["metrics"]["mrr@10"]}}
+    log(f"gate retrieval: MRR@10 {gate['metrics']['mrr@10']} (target {ref_mrr})")
     if abs(gate["metrics"]["mrr@10"] - ref_mrr) > GATE_RETRIEVAL_TOL:
         status["gate_retrieval"] = f"FAILED: {gate['metrics']['mrr@10']} != {ref_mrr}"
         return finish(1)
     status["gate_retrieval"] = "OK"
+    log("stage gate_retrieval: OK")
 
     def texts(ids: list[str]) -> list[str]:
         return [bench.corpus[d] for d in ids]
@@ -161,6 +168,7 @@ def main() -> int:
         return pq, elapsed
 
     # ---------------- gate 2: P1 on validation reproduces M5.1 ----------------
+    log("stage: gate 2: P1 on validation reproduces M5.1")
     try:
         gen = make_generator(MODEL)
         holder["gen"] = gen
@@ -168,6 +176,7 @@ def main() -> int:
         val, val_s = {}, {}
         val["P1"], val_s["P1"] = run_plain(ctx.val_set, TOP_K)
         reproduced = round(float(np.mean([r["f1"] for r in val["P1"].values()])), 4)
+        log(f"gate generation: P1 overall F1 {reproduced} (target {ref_f1})")
         payload["gates"]["generation"] = {
             "target_overall_f1": ref_f1,
             "reproduced_overall_f1": reproduced,
@@ -177,6 +186,7 @@ def main() -> int:
             status["gate_generation"] = f"FAILED: P1 {reproduced} != M5.1 {ref_f1}"
             return finish(1)
         status["gate_generation"] = "OK"
+        log("stage gate_generation: OK")
     except Exception as exc:
         status["gate_generation"] = f"FAILED: {type(exc).__name__}: {exc}"
         traceback.print_exc()
@@ -190,6 +200,7 @@ def main() -> int:
         initial = {q: runs[q][:TOP_K] for q in qids}
         step1 = [build_query_messages(questions[q], texts(initial[q])) for q in qids]
         raw1, n1 = gen.generate(step1, max_new_tokens=QUERY_MAX_NEW_TOKENS)
+        log("A2: retrieving with the model-written queries")
         queries, shown = {}, {}
         for q, r in zip(qids, raw1, strict=True):
             queries[q] = parse_query(r, questions[q])
@@ -236,10 +247,14 @@ def main() -> int:
 
     def run_a3(qids: list[str]) -> tuple[dict, float]:
         t0 = time.perf_counter()
-        pq = {q: a3_record(q, runs[q][:A3_START]) for q in qids}
+        progress, pq = Progress(len(qids), f"A3 agent x{len(qids)}"), {}
+        for q in qids:
+            pq[q] = a3_record(q, runs[q][:A3_START])
+            progress.update()
         return pq, time.perf_counter() - t0
 
     # ---------------- validation ----------------
+    log("stage: validation")
     try:
         val["C6"], val_s["C6"] = run_plain(ctx.val_set, C6_K)
         val["A2"], val_s["A2"] = run_a2(ctx.val_set)
@@ -255,6 +270,7 @@ def main() -> int:
         payload["per_question"]["validation"] = val
         payload["peak_gpu_gb"] = peak_memory_gb()
         status["validation"] = "OK"
+        log("stage validation: OK")
     except Exception as exc:
         status["validation"] = f"FAILED: {type(exc).__name__}: {exc}"
         traceback.print_exc()
@@ -262,6 +278,7 @@ def main() -> int:
         return finish(1)
 
     # ---------------- latency (batch size 1, live retrieval) ----------------
+    log("stage: latency (batch size 1, live retrieval)")
     try:
         for name in ("P1", "A2", "A3"):
 
@@ -282,11 +299,12 @@ def main() -> int:
 
             for q in ctx.lat_set[:WARMUP]:
                 one(q)
-            seconds = {}
+            seconds, progress = {}, Progress(len(ctx.lat_set), f"latency {name} (batch 1)")
             for q in ctx.lat_set:
                 t0 = time.perf_counter()
                 one(q)
                 seconds[q] = round(time.perf_counter() - t0, 4)
+                progress.update()
             values = list(seconds.values())
             payload["latency"][name] = {
                 "p50_s": ra.percentile(values, 50),
@@ -295,16 +313,19 @@ def main() -> int:
                 "per_question_s": seconds,
             }
         status["latency"] = "OK"
+        log("stage latency: OK")
     except Exception as exc:
         status["latency"] = f"FAILED: {type(exc).__name__}: {exc}"
         traceback.print_exc()
         return finish(1)
 
     # ---------------- selection on validation: A2 vs A3 ----------------
+    log("stage: selection on validation: A2 vs A3")
     selected, reason, d = select_variant(val, payload["latency"], groups)
     payload["selection"] = {"selected": selected, "reason": reason, "a3_minus_a2": d}
 
     # ---------------- held-out (once): P1 vs the selected variant ----------------
+    log("stage: held-out (once): P1 vs the selected variant")
     held, held_s = {}, {}
     try:
         held["P1"], held_s["P1"] = run_plain(ctx.held_set, TOP_K)
@@ -318,6 +339,7 @@ def main() -> int:
         payload["heldout"]["selected_vs_P1"] = paired(held["P1"], held[selected], groups)
         payload["per_question"]["heldout"] = held
         status["heldout"] = "OK"
+        log("stage heldout: OK")
     except Exception as exc:
         status["heldout"] = f"FAILED: {type(exc).__name__}: {exc}"
         traceback.print_exc()
@@ -325,6 +347,7 @@ def main() -> int:
         return finish(1)
 
     # ---------------- decision and examples ----------------
+    log("stage: decision and examples")
     rule = ra.decide(
         payload["heldout"]["selected_vs_P1"]["f1"],
         payload["latency"][selected]["p50_s"],

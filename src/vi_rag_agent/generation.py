@@ -9,6 +9,8 @@ from __future__ import annotations
 import time
 from collections.abc import Sequence
 
+from .progress import Progress, log
+
 SYSTEM_RAG = (
     "Bạn là trợ lý hỏi đáp tiếng Việt. Chỉ dùng thông tin trong các đoạn văn được cung cấp. "
     "Trả lời bằng một cụm từ ngắn, trích nguyên văn từ đoạn văn nếu có thể, không giải thích."
@@ -115,6 +117,7 @@ class HFGenerator:  # pragma: no cover - needs a GPU and model weights
     """4-bit NF4 chat model with greedy decoding and thinking disabled."""
 
     def __init__(self, model_name: str, batch_size: int = 8):
+        log(f"loading {model_name} (4-bit NF4)")
         import torch
         from transformers import AutoProcessor, BitsAndBytesConfig
 
@@ -146,6 +149,8 @@ class HFGenerator:  # pragma: no cover - needs a GPU and model weights
         self.revision = revision_from_path(cached_file(model_name, "config.json")) or getattr(
             self.model.config, "_commit_hash", None
         )
+        mem = torch.cuda.memory_allocated() / 1e9 if torch.cuda.is_available() else 0.0
+        log(f"loaded {model_name} in {self.load_s:.0f}s, revision {self.revision}, {mem:.1f} GB")
 
     def _render(self, messages: list[dict]) -> str:
         parts = [
@@ -192,8 +197,10 @@ class HFGenerator:  # pragma: no cover - needs a GPU and model weights
 
         def on_oom() -> None:
             self.oom_splits += 1
+            log(f"CUDA out of memory: splitting a batch (split #{self.oom_splits})")
             torch.cuda.empty_cache()
 
+        progress = Progress(len(texts), f"generate x{len(texts)} (max {max_new_tokens} tokens)")
         for start in range(0, len(order), self.batch_size):
             idx = order[start : start + self.batch_size]
             results = run_with_oom_split(
@@ -201,6 +208,7 @@ class HFGenerator:  # pragma: no cover - needs a GPU and model weights
             )
             for i, (text, n) in zip(idx, results, strict=True):
                 outputs[i], n_tokens[i] = text, n
+            progress.update(len(idx))
         return outputs, n_tokens
 
     def close(self) -> None:

@@ -85,3 +85,9 @@ def test_kernel_sets_expandable_segments_before_running(tmp_path):
     code = (kaggle_job.build("m52_search", SHA, "u", tmp_path / "k") / "run.py").read_text("utf-8")
     env = code.index("PYTORCH_CUDA_ALLOC_CONF")
     assert "expandable_segments:True" in code and env < code.index("sh(sys.executable, SCRIPT)")
+
+
+def test_kernel_streams_script_output(tmp_path):
+    code = (kaggle_job.build("m52_search", SHA, "u", tmp_path / "k") / "run.py").read_text("utf-8")
+    assert 'os.environ["PYTHONUNBUFFERED"] = "1"' in code
+    assert code.index("PYTHONUNBUFFERED") < code.index("sh(sys.executable, SCRIPT)")
