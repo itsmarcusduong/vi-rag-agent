@@ -15,6 +15,7 @@ When a release PR is merged, the release workflow links the matching report from
 | M5.1 Agent vs plain RAG | v0.6.0 | [v0.6.0.md](v0.6.0.md) | Agent not adopted: held-out overall F1 -0.014 [-0.030, +0.003] vs plain RAG with abstention; the agent never searched |
 | M5.2 Search | v0.7.0 | [v0.7.0.md](v0.7.0.md) | Forced model-written search ties plain RAG (held-out +0.002 [-0.012, +0.015]) at 3.2x latency; the agent from top-1 never searched: P1 kept |
 | M6 Serving | v1.0.0 | [v1.0.0.md](v1.0.0.md) | `qwen3.5:4b-q4_K_M` (Ollama, 2.92 GiB) ties P1 on held-out (+0.011 [-0.006, +0.029]); default served model |
+| M7 Demo UI | v1.1.0 | [v1.1.0.md](v1.1.0.md) | Streamlit demo: ask page through the API and a results dashboard read from `results/*.json` (no new measurement) |
 
 ## Template
 

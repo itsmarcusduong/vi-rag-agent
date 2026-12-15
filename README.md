@@ -3,10 +3,10 @@
 Vietnamese retrieval-augmented generation (RAG) and agentic question answering, built so that every
 claim comes with a measurement.
 
-> **Status: v1.0.0 released (M6, serving); all planned milestones done.**
+> **Status: v1.1.0 released (M7, Streamlit demo); all planned milestones done.**
 > BM25, dense (FAISS) and hybrid (RRF) retrieval, a reranking study, end-to-end answer generation, an
 > agent-vs-plain-RAG study, an extra-retrieval study and the served small model are measured, and the
-> system runs as a FastAPI service in Docker. Numbers below are filled in only
+> system runs as a FastAPI service in Docker with a Streamlit demo and results dashboard. Numbers below are filled in only
 > from real runs committed under `results/` (see [docs/EVALUATION.md](docs/EVALUATION.md)).
 
 ## Goals
