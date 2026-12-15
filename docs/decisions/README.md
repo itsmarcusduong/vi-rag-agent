@@ -16,3 +16,4 @@ ADR-0001 to ADR-0003 were written on 2026-11-22 to record decisions already in f
 | [0008](ADR-0008-m51-plain-rag-with-abstention.md) | Plain RAG with abstention (P1); agent not adopted (it never searched) | Accepted |
 | [0009](ADR-0009-m52-no-extra-retrieval.md) | No extra retrieval step (forced search ties P1 at 3.2x latency); keep P1 | Accepted |
 | [0010](ADR-0010-serving-backends.md) | Serving with two generator backends (Ollama for small GPUs, HF for P1) | Accepted |
+| [0011](ADR-0011-default-served-model.md) | Default served model: qwen3.5:4b-q4_K_M through Ollama (ties P1 on held-out) | Accepted |

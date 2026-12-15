@@ -26,7 +26,7 @@ question ──► BM25 ─┐
 question ──► e5 ───┘   ADR-0003                     ADR-0007, prompt with abstention (ADR-0008)
 ```
 
-In progress (M6, [ADR-0010](docs/decisions/ADR-0010-serving-backends.md)): a FastAPI service and Docker image with two generator backends, Ollama for small GPUs and HF for the configuration above. The quality of the small served model is not measured yet ([protocol](docs/protocols/m6_serving.md)). Measured and not adopted: a cross-encoder reranker
+Served (M6, [ADR-0010](docs/decisions/ADR-0010-serving-backends.md), [ADR-0011](docs/decisions/ADR-0011-default-served-model.md)): a FastAPI service in Docker with two generator backends. By default the same pipeline answers with `qwen3.5:4b-q4_K_M` through Ollama (2.9 GiB of GPU memory), which ties the configuration above on held-out; the HF backend serves the configuration above on a GPU of about 12 GB. Measured and not adopted: a cross-encoder reranker
 (ADR-0005), a LangGraph search agent (ADR-0008) and a forced extra-retrieval step (ADR-0009).
 
 ## Results
@@ -95,8 +95,8 @@ are copied from [`results/m5_generation.json`](results/m5_generation.json).
 Findings: retrieval is what makes the answers work (+0.48 F1 over answering from memory). The hybrid
 retriever's M3 advantage holds once answers are scored. Three passages tie five and beat one. With the
 gold passage alone (validation), F1 reaches 0.865, which bounds what better retrieval could add. Cost:
-about 1.5 s per question and 11.2 GB of GPU memory on a T4, too large for a 4 GB local GPU (M6 will decide
-serving).
+about 1.5 s per question and 11.2 GB of GPU memory on a T4, too large for a 4 GB local GPU (see M6 below
+for the served model).
 
 **Agent vs plain RAG (M5.1, [report](docs/reports/v0.6.0.md), [ADR-0008](docs/decisions/ADR-0008-m51-plain-rag-with-abstention.md)).**
 Same reader and retriever; the question set now includes unanswerable questions, scored SQuAD 2.0 style
@@ -136,6 +136,25 @@ answers. On held-out, A2 vs P1 is +0.002 [-0.012, +0.015], at 3.2x the latency. 
 passages (C6) does at least as well with no extra call. Even with one passage, the agent never chose to
 search. P1 is kept.
 
+**Served small model vs P1 (M6, [report](docs/reports/v1.0.0.md), [ADR-0011](docs/decisions/ADR-0011-default-served-model.md)).**
+Four models served through Ollama (q4_K_M) were measured on the same questions as P1, through the service
+code; both reproduction gates passed (retrieval MRR@10 0.8054; P1 through the service 99.5% identical on 200
+questions). Selected on validation among models that fit 3.5 GiB, then compared once on held-out. Numbers
+come from [`results/m6_serving.json`](results/m6_serving.json); memory and latency are T4 measurements.
+
+| Held-out (1,500, incl. unanswerable) | overall F1 [95% CI] | GPU memory GiB | p50 s (T4) |
+|---|---|---|---|
+| P1 Qwen/Qwen3.5-9B (HF, NF4) | 0.560 [0.537, 0.584] | not measured | 1.80 |
+| S4 qwen3.5:4b-q4_K_M (Ollama) | 0.572 [0.548, 0.594] | 2.92 | 0.79 |
+
+S4 - P1 on held-out: +0.011 [-0.006, +0.029] (a tie: the 95% CI contains 0).
+
+Findings: the 4B model ties P1 at 2.9 GiB of GPU memory (P1 peaked at 11-14.5 GB in M5-M5.2) and less
+than half its latency, so it is the service default. It abstains more on questions without an answer and is less often grounded by the
+automatic check (88.8% vs 97.8% on validation). The same 9B model scored higher through Ollama than
+through transformers (+0.027 on validation), mostly by abstaining more; the cause (quantization, chat
+template or runtime) was not isolated. The 2B model is clearly worse (-0.103).
+
 ## Run the service (Docker)
 
 ```powershell
@@ -147,9 +166,8 @@ curl -X POST http://localhost:8000/ask -H "Content-Type: application/json" -d '{
 `/ask` returns the answer, whether the system abstained, the three passages it read and the timings.
 The first start downloads the corpus, the e5 encoder and the Ollama model into Docker volumes (several
 GB, a few minutes); later starts reuse them. Add `-f docker-compose.gpu.yml` to run Ollama on an NVIDIA
-GPU. The default Ollama model (`qwen3.5:2b-q4_K_M`) is **provisional and its quality is not measured
-yet**; M6 selects and measures the default ([protocol](docs/protocols/m6_serving.md)). The numbers in
-Results are for Qwen3.5-9B (4-bit), which needs a GPU of about 12 GB: on such a machine, install
+GPU. The default Ollama model is `qwen3.5:4b-q4_K_M`, selected and measured in M6 (see Results); set
+`OLLAMA_MODEL` to use another. To serve Qwen3.5-9B (4-bit, about 12 GB of GPU memory) instead, install
 `.[api,dense,data,retrieval,generation]` and run `uvicorn vi_rag_agent.service.api:app` with
 `VRA_GENERATOR=hf` ([ADR-0010](docs/decisions/ADR-0010-serving-backends.md)).
 

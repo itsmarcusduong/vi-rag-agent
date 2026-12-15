@@ -71,3 +71,27 @@ def test_m52_report_and_readme_tables_match_results():
         assert table in report
     for table in report_m52.readme_tables(r):
         assert table in readme
+
+
+_spec6 = importlib.util.spec_from_file_location("report_m6", ROOT / "scripts" / "report_m6.py")
+report_m6 = importlib.util.module_from_spec(_spec6)
+_spec6.loader.exec_module(report_m6)
+
+
+def test_m6_report_and_readme_tables_match_results():
+    r = json.loads((ROOT / "results" / "m6_serving.json").read_text(encoding="utf-8"))
+    report = (ROOT / "docs" / "reports" / "v1.0.0.md").read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for table in report_m6.tables(r):
+        assert table in report
+    for table in report_m6.readme_tables(r):
+        assert table in readme
+
+
+def test_m6_default_model_is_the_selected_one():
+    from vi_rag_agent.service.build import DEFAULT_OLLAMA_MODEL
+
+    r = json.loads((ROOT / "results" / "m6_serving.json").read_text(encoding="utf-8"))
+    assert r["decision"]["default_ollama_model"] == DEFAULT_OLLAMA_MODEL
+    compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+    assert compose.count(f"OLLAMA_MODEL:-{DEFAULT_OLLAMA_MODEL}") == 2

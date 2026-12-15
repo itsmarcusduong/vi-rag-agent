@@ -26,8 +26,8 @@ from .generators import FakeGenerator, OllamaGenerator
 from .pipeline import RAGPipeline
 from .retriever import HybridRetriever, cached_embeddings
 
-# Provisional until the M6 run selects a model under docs/protocols/m6_serving.md.
-DEFAULT_OLLAMA_MODEL = "qwen3.5:2b-q4_K_M"
+# Selected by the M6 run (ADR-0011, docs/reports/v1.0.0.md).
+DEFAULT_OLLAMA_MODEL = "qwen3.5:4b-q4_K_M"
 DEFAULT_HF_MODEL = "Qwen/Qwen3.5-9B"
 ENCODER = "multilingual-e5-base"
 
