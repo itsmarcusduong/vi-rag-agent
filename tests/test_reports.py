@@ -56,3 +56,18 @@ def test_m51_tables_change_when_results_change():
     report = (ROOT / "docs" / "reports" / "v0.6.0.md").read_text(encoding="utf-8")
     f["systems"]["A1"]["supported"] -= 1
     assert any(table not in report for table in report_m51.tables(r, f))
+
+
+_spec52 = importlib.util.spec_from_file_location("report_m52", ROOT / "scripts" / "report_m52.py")
+report_m52 = importlib.util.module_from_spec(_spec52)
+_spec52.loader.exec_module(report_m52)
+
+
+def test_m52_report_and_readme_tables_match_results():
+    r = json.loads((ROOT / "results" / "m52_search.json").read_text(encoding="utf-8"))
+    report = (ROOT / "docs" / "reports" / "v0.7.0.md").read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for table in report_m52.tables(r):
+        assert table in report
+    for table in report_m52.readme_tables(r):
+        assert table in readme
