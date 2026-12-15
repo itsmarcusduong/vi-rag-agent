@@ -3,11 +3,10 @@
 Vietnamese retrieval-augmented generation (RAG) and agentic question answering, built so that every
 claim comes with a measurement.
 
-> **Status: v0.6.0 released; M5.2 (does extra retrieval help?) results and report are in, v0.7.0
-> release pending.**
-> BM25, dense (FAISS) and hybrid (RRF) retrieval, a reranking study, end-to-end answer generation and an
-> agent-vs-plain-RAG study are measured. Numbers below are filled in only from real runs committed under
-> `results/` (see [docs/EVALUATION.md](docs/EVALUATION.md)).
+> **Status: v0.7.0 released (M5.2, does extra retrieval help?); next: M6 serving (FastAPI + Docker).**
+> BM25, dense (FAISS) and hybrid (RRF) retrieval, a reranking study, end-to-end answer generation, an
+> agent-vs-plain-RAG study and an extra-retrieval study are measured. Numbers below are filled in only
+> from real runs committed under `results/` (see [docs/EVALUATION.md](docs/EVALUATION.md)).
 
 ## Goals
 
@@ -19,7 +18,7 @@ claim comes with a measurement.
 
 ## Architecture
 
-Current system (measured, v0.6.0):
+Current system (measured, v0.7.0):
 
 ```text
 question ──► BM25 ─┐
