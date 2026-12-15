@@ -19,6 +19,7 @@ class Answer:
     abstained: bool
     passage_ids: list[str]
     passages: list[str]
+    tokens: int = 0
     timings: dict = field(default_factory=dict)
 
 
@@ -47,7 +48,7 @@ class RAGPipeline:
         ids = self.retriever.search(question, k=self.top_k)
         t1 = time.perf_counter()
         passages = [self.corpus[d] for d in ids]
-        raw, _ = self.generator.generate(
+        raw, n_tokens = self.generator.generate(
             [build_messages(question, passages, SYSTEM_RAG_ABSTAIN)], MAX_NEW_TOKENS
         )
         t2 = time.perf_counter()
@@ -58,6 +59,7 @@ class RAGPipeline:
             abstained=is_abstention(text),
             passage_ids=ids,
             passages=passages,
+            tokens=int(n_tokens[0]),
             timings={
                 "retrieval_s": round(t1 - t0, 4),
                 "generation_s": round(t2 - t1, 4),
