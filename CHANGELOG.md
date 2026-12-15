@@ -5,7 +5,17 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Results
+- M5.2 (#50): `results/m52_search.json` (Kaggle T4, code `046d850`, revision `c202236`), all stages OK,
+  both gates exact, P1 predictions identical to M5.1 on all 2,400 questions. Forced model-written search
+  (A2) ties P1 on held-out (+0.002 [-0.012, +0.015]) at 3.2x latency; the agent from the top-1 (A3) never
+  searched and lost 0.037 on validation. Report `docs/reports/v0.7.0.md`.
+
+### Decided
+- ADR-0009 (#50): no extra retrieval step; P1 kept.
+
 ### Added
+- `scripts/report_m52.py` prints the M5.2 report and README tables; `tests/test_reports.py` checks them.
 - M5.2 protocol `docs/protocols/m52_search.md` (#50): forced model-written search (A2) and the agent
   from the top-1 passage (A3) against plain RAG with abstention (P1), with a top-6 control (C6),
   gold-passage-shown diagnostics and the M5.1 decision rule. Merged before any run.

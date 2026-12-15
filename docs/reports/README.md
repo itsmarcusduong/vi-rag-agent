@@ -13,6 +13,7 @@ When a release PR is merged, the release workflow links the matching report from
 | M4 Reranking | v0.4.0 | [v0.4.0.md](v0.4.0.md) | English MS MARCO reranker hurts (ΔMRR -0.249); bge-reranker-v2-m3 +0.110 on validation but p95 1031 ms > 300 ms limit: not adopted |
 | M5 Answer generation | v0.5.0 | [v0.5.0.md](v0.5.0.md) | Qwen3.5-9B (4-bit) on hybrid top-3: held-out F1 0.705; +0.480 vs closed-book, +0.058 vs BM25 top-3 |
 | M5.1 Agent vs plain RAG | v0.6.0 | [v0.6.0.md](v0.6.0.md) | Agent not adopted: held-out overall F1 -0.014 [-0.030, +0.003] vs plain RAG with abstention; the agent never searched |
+| M5.2 Search | v0.7.0 | [v0.7.0.md](v0.7.0.md) | Forced model-written search ties plain RAG (held-out +0.002 [-0.012, +0.015]) at 3.2x latency; the agent from top-1 never searched: P1 kept |
 
 ## Template
 

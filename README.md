@@ -3,7 +3,8 @@
 Vietnamese retrieval-augmented generation (RAG) and agentic question answering, built so that every
 claim comes with a measurement.
 
-> **Status: v0.6.0 released (M5.1, agent vs plain RAG); next: M6 serving (FastAPI + Docker).**
+> **Status: v0.6.0 released; M5.2 (does extra retrieval help?) results and report are in, v0.7.0
+> release pending.**
 > BM25, dense (FAISS) and hybrid (RRF) retrieval, a reranking study, end-to-end answer generation and an
 > agent-vs-plain-RAG study are measured. Numbers below are filled in only from real runs committed under
 > `results/` (see [docs/EVALUATION.md](docs/EVALUATION.md)).
@@ -27,7 +28,7 @@ question ──► e5 ───┘   ADR-0003                     ADR-0007, prom
 ```
 
 Planned: a FastAPI service and Docker image (M6). Measured and not adopted: a cross-encoder reranker
-(ADR-0005) and a LangGraph search agent (ADR-0008).
+(ADR-0005), a LangGraph search agent (ADR-0008) and a forced extra-retrieval step (ADR-0009).
 
 ## Results
 
@@ -115,6 +116,26 @@ catches only about 30% of unanswerable questions. The agent was **not adopted**:
 (-0.014 [-0.030, +0.003]) and, with three passages already in its prompt, it **never chose to search**
 in 2,400 questions, so the value of extra retrieval is still untested. Answers are grounded: 99 of 100
 human-checked answers are supported by the passages shown.
+
+**Does extra retrieval help? (M5.2, [report](docs/reports/v0.7.0.md), [ADR-0009](docs/decisions/ADR-0009-m52-no-extra-retrieval.md)).**
+Same questions as M5.1. Three variants were compared against P1:
+- a forced search with a model-written query (A2);
+- the agent started from one passage (A3);
+- a control reading the top-6 (C6).
+
+Numbers come from [`results/m52_search.json`](results/m52_search.json).
+
+| Validation (900, incl. unanswerable) | overall F1 [95% CI] | gold passage shown | questions with a search | p50 s |
+|---|---|---|---|---|
+| P1 plain RAG + abstention (top-3) | 0.597 [0.568, 0.628] | 86.9% | 0.0% | 2.13 |
+| C6 plain RAG, top-6 (control) | 0.609 [0.580, 0.639] | 92.1% | 0.0% | not measured |
+| A2 forced model-written search | 0.594 [0.565, 0.624] | 89.8% | 100.0% | 6.79 |
+| A3 agent from top-1 | 0.560 [0.531, 0.590] | 69.9% | 0.0% | 1.92 |
+
+Findings: forcing a search shows the gold passage more often (86.9% -> 89.8%) but does not improve the
+answers. On held-out, A2 vs P1 is +0.002 [-0.012, +0.015], at 3.2x the latency. Simply reading more
+passages (C6) does at least as well with no extra call. Even with one passage, the agent never chose to
+search. P1 is kept.
 
 ## Quick start (development)
 
