@@ -19,7 +19,8 @@ ADR-0010 left the default Ollama model to the M6 run. Results:
 - The service runs on a 4 GB GPU, with quality comparable to P1 on held-out overall F1.
 - S4 abstains more and is less often grounded (automatic check 88.8% vs 97.8% on validation); the README
   says so.
-- Memory and latency were measured on a T4, not on a 4 GB laptop.
+- Memory and latency were measured on a T4. On the author's 4 GB laptop the model fits only partly on the
+  GPU (15 of 33 layers, one manual observation; see the v1.0.0 report), so answers take seconds there.
 
 ## Alternatives considered
 - **Q4 (`qwen3:4b-instruct-2507`):** tied on overall F1, but abstains on 13.8% of answerable questions and

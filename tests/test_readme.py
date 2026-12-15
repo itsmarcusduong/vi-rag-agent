@@ -36,3 +36,11 @@ def test_relative_links_exist():
 
 def test_extras_parser_reads_pyproject():
     assert {"retrieval", "dense", "data", "generation"} <= extras()
+
+
+def test_package_version_matches_latest_release():
+    from vi_rag_agent import __version__
+
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    declared = re.search(r'^version = "([^"]+)"', pyproject, re.M).group(1)
+    assert __version__ == declared == latest_release()

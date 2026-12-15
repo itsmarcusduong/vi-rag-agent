@@ -3,9 +3,10 @@
 Vietnamese retrieval-augmented generation (RAG) and agentic question answering, built so that every
 claim comes with a measurement.
 
-> **Status: v0.7.0 released (M5.2, does extra retrieval help?); in progress: M6 serving (FastAPI + Docker).**
+> **Status: v1.0.0 released (M6, serving); all planned milestones done.**
 > BM25, dense (FAISS) and hybrid (RRF) retrieval, a reranking study, end-to-end answer generation, an
-> agent-vs-plain-RAG study and an extra-retrieval study are measured. Numbers below are filled in only
+> agent-vs-plain-RAG study, an extra-retrieval study and the served small model are measured, and the
+> system runs as a FastAPI service in Docker. Numbers below are filled in only
 > from real runs committed under `results/` (see [docs/EVALUATION.md](docs/EVALUATION.md)).
 
 ## Goals
@@ -18,7 +19,7 @@ claim comes with a measurement.
 
 ## Architecture
 
-Current system (measured, v0.7.0):
+Current system (measured, v1.0.0):
 
 ```text
 question ──► BM25 ─┐
@@ -159,8 +160,8 @@ template or runtime) was not isolated. The 2B model is clearly worse (-0.103).
 
 ```powershell
 docker compose up --build
-# then open http://localhost:8000/docs, or:
-curl -X POST http://localhost:8000/ask -H "Content-Type: application/json" -d '{"question": "Thủ đô của Việt Nam là gì?"}'
+# wait for "Application startup complete", then open http://localhost:8000/docs, or (PowerShell):
+Invoke-RestMethod http://localhost:8000/ask -Method Post -ContentType "application/json; charset=utf-8" -Body '{"question": "Sông Hồng chảy qua những tỉnh nào?"}'
 ```
 
 `/ask` returns the answer, whether the system abstained, the three passages it read and the timings.
@@ -171,9 +172,17 @@ GPU. The default Ollama model is `qwen3.5:4b-q4_K_M`, selected and measured in M
 `.[api,dense,data,retrieval,generation]` and run `uvicorn vi_rag_agent.service.api:app` with
 `VRA_GENERATOR=hf` ([ADR-0010](docs/decisions/ADR-0010-serving-backends.md)).
 
-Verified so far: CI builds the image from a clean checkout and serves `/ask` in smoke mode (tiny built-in
-corpus, fake generator). The full `docker compose` run with Ollama has not been verified on a clean
-machine yet.
+Verified: CI builds the image from a clean checkout and serves `/ask` in smoke mode (tiny built-in
+corpus, fake generator). The author ran the full `docker compose` quick start, with and without the GPU
+override, on a Windows laptop with Docker Desktop and an RTX 3050 Ti (4 GB). There the default model fits
+only partly on the GPU (Windows keeps part of the memory and Ollama also reserves room for the model's
+unused vision encoder), so part of it runs on the CPU: the first question waits for the model to load and
+later ones take seconds rather than the T4's sub-second p50. Timings from that machine are one manual
+observation, recorded in the [v1.0.0 report](docs/reports/v1.0.0.md), not a benchmark.
+
+**Limits.** Answers come only from the UIT-ViQuAD 2.0 passages (Vietnamese Wikipedia, about 2018), so
+questions about the present ("who is the current ...") get answers that were true in that text, not today.
+The system answers or abstains from three retrieved passages; it does not browse the web.
 
 ## Quick start (development)
 

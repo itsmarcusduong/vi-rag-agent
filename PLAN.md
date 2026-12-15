@@ -15,7 +15,7 @@ milestone. Status is updated only with a link to evidence.
 | M5 Answer generation | v0.5.0 | protocol `docs/protocols/m5_generation.md` merged first; three open LLMs (4-bit, T4) compared on validation; context ablation; downstream check of ADR-0003; decision rule applied once on held-out train articles (ADR-0006, the test split has no answers); report | Done - #29, `results/m5_generation.json`, ADR-0006, ADR-0007 |
 | M5.1 Agent | v0.6.0 | agent (tool use) vs plain RAG on the same questions, with cost and latency; faithfulness on a checked sample | Done - #44, `results/m51_agent.json`, human check `results/m51_faithfulness.json`, ADR-0008 (agent not adopted) |
 | M5.2 Search | v0.7.0 | does extra retrieval help? forced model-written search (A2) and agent from top-1 (A3) vs plain RAG with abstention (P1) | Done - #50, `results/m52_search.json`, ADR-0009 (no extra retrieval; P1 kept) |
-| M6 Serving + release | v1.0.0 | FastAPI service and Docker image run from a clean clone; README quick start verified; final report; quality of the served small model measured against P1 under `docs/protocols/m6_serving.md` (added before any M6 work) | In progress - #59, ADR-0010, ADR-0011; measurement done (v1.0.0 report); waiting: quick start verified by the author |
+| M6 Serving + release | v1.0.0 | FastAPI service and Docker image run from a clean clone; README quick start verified; final report; quality of the served small model measured against P1 under `docs/protocols/m6_serving.md` (added before any M6 work) | Done - v1.0.0 (#59; ADR-0010, ADR-0011) |
 
 Out of scope unless requested: open-domain distractor corpus, encoder fine-tuning (would need a split
 that excludes passages shared with test, see ADR-0001).
