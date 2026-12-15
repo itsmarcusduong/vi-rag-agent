@@ -1,6 +1,6 @@
 # Quick start (ADR-0010): `docker compose up --build`, then open http://localhost:8000/docs.
 # First start downloads the corpus, the e5 encoder and the Ollama model (a few GB) into volumes.
-# The default model is provisional until the M6 run (docs/protocols/m6_serving.md) selects one.
+# Default model: selected by M6 (ADR-0011, docs/reports/v1.0.0.md).
 # GPU for Ollama (NVIDIA Container Toolkit): add `-f docker-compose.gpu.yml`.
 services:
   ollama:
@@ -22,7 +22,7 @@ services:
         condition: service_healthy
     environment:
       - OLLAMA_HOST=ollama:11434
-    entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-qwen3.5:2b-q4_K_M}"]
+    entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-qwen3.5:4b-q4_K_M}"]
     restart: "no"
 
   api:
@@ -33,7 +33,7 @@ services:
     environment:
       - VRA_GENERATOR=ollama
       - OLLAMA_URL=http://ollama:11434
-      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen3.5:2b-q4_K_M}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen3.5:4b-q4_K_M}
     volumes:
       - cache:/cache
     ports:
