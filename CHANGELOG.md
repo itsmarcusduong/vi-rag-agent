@@ -5,6 +5,10 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-15
+
+M5.2: does extra retrieval help? Report: `docs/reports/v0.7.0.md`.
+
 ### Results
 - M5.2 (#50): `results/m52_search.json` (Kaggle T4, code `046d850`, revision `c202236`), all stages OK,
   both gates exact, P1 predictions identical to M5.1 on all 2,400 questions. Forced model-written search
