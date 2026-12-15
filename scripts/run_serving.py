@@ -77,7 +77,10 @@ def sh(*args: str, check: bool = True) -> int:  # pragma: no cover - runs system
 def install_ollama() -> None:  # pragma: no cover - Kaggle only
     """Install the pinned Ollama, start the server (one request at a time) and wait for it."""
     if shutil.which("zstd") is None:  # recent Ollama archives are .tar.zst
-        sh("bash", "-c", "apt-get install -y -qq zstd >/dev/null 2>&1 || true", check=False)
+        # Kaggle images ship without apt package lists, so update first (run 49484438552 failed).
+        sh("bash", "-c", "apt-get update -qq && apt-get install -y -qq zstd", check=False)
+    if shutil.which("zstd") is None:
+        raise RuntimeError("zstd is not available, so the Ollama archive cannot be extracted")
     sh(
         "bash",
         "-c",

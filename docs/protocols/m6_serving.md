@@ -109,3 +109,13 @@ About 2.5-3.5 hours on one T4:
 - **Candidates differ by more than one factor among themselves** (Q4 vs S4: generation and training
   recipe). Each still differs from O9 or S4 in one named way; the selection is among deployable models,
   not a causal claim.
+
+## Amendment 1 (2026-12-15, before any Ollama result exists)
+- **What happened.** The first run (workflow run 49484438552, commit `bb8cdfd`) passed both gates and
+  then stopped at stage `ollama`: the Ollama installer needs `zstd`, and `apt-get install zstd` failed
+  because the Kaggle image has no apt package lists. Gate values from that run's log:
+  - serving parity: 199 of 200 predictions identical (0.995); overall F1 0.589 served vs 0.5902 stored.
+- **Change.** The script runs `apt-get update` before installing `zstd`, and stops with a clear error if
+  `zstd` is still missing. Nothing else changes: same systems, samples, settings, gates and rules.
+- **Re-run.** The whole run is repeated from the start, gates included; the first run's results file is
+  not used. No ADR: no rule or decision changed.
