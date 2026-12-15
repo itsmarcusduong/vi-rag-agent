@@ -5,6 +5,10 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-16
+
+M6: serving. Report: `docs/reports/v1.0.0.md`. All planned milestones (M1-M6) are done.
+
 ### Added
 - FastAPI service with Ollama, HF and fake generator backends; Docker image and compose (#61, ADR-0010).
 - M6 serving script and Kaggle job `m6_serving` (#62, #63).
@@ -13,6 +17,13 @@ versioning: [SemVer](https://semver.org/).
 - M6 (#59): `results/m6_serving.json` (Kaggle T4, code `0ae5be7`), all stages OK, both gates passed.
   `qwen3.5:4b-q4_K_M` through Ollama ties P1 on held-out (+0.011 [-0.006, +0.029]) at 2.92 GiB;
   it is the default served model (ADR-0011). Report: `docs/reports/v1.0.0.md`.
+- Quick start verified by the author on a Windows laptop (RTX 3050 Ti, 4 GB): the default model fits only
+  partly on the GPU there, so answers take seconds (one manual observation, in the report).
+
+### Changed
+- Package version set to 1.0.0 (`__version__` had stayed at 0.1.0 since M1); a test now keeps
+  `pyproject.toml`, `__version__` and the latest CHANGELOG release in step.
+- README: status, Docker quick start (PowerShell example), verified run, limits of the 2018 corpus.
 
 ## [0.7.0] - 2026-12-15
 
