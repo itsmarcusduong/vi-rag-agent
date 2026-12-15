@@ -5,6 +5,11 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Streamlit demo (#66, ADR-0012): an Ask page through the API (answer, abstention, highlighted passages,
+  timings) and a Results dashboard read at run time from `results/*.json`; `Dockerfile.demo`, a `demo`
+  service in `docker-compose.yml` (port 8501), extra `.[demo]`, and a CI smoke test of the image.
+
 ## [1.0.0] - 2026-12-16
 
 M6: serving. Report: `docs/reports/v1.0.0.md`. All planned milestones (M1-M6) are done.

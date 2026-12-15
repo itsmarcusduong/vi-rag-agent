@@ -1,4 +1,5 @@
-# Quick start (ADR-0010): `docker compose up --build`, then open http://localhost:8000/docs.
+# Quick start (ADR-0010): `docker compose up --build`, then open http://localhost:8501 (demo)
+# or http://localhost:8000/docs (API).
 # First start downloads the corpus, the e5 encoder and the Ollama model (a few GB) into volumes.
 # Default model: selected by M6 (ADR-0011, docs/reports/v1.0.0.md).
 # GPU for Ollama (NVIDIA Container Toolkit): add `-f docker-compose.gpu.yml`.
@@ -38,6 +39,23 @@ services:
       - cache:/cache
     ports:
       - "8000:8000"
+
+  # Streamlit demo (M7, ADR-0012): http://localhost:8501. Starts at once and shows "API not reachable"
+  # until the API has finished loading. The results dashboard reads ./results (read-only).
+  demo:
+    build:
+      context: .
+      dockerfile: Dockerfile.demo
+    depends_on:
+      api:
+        condition: service_started
+    environment:
+      - API_URL=http://api:8000
+      - RESULTS_DIR=/app/results
+    volumes:
+      - ./results:/app/results:ro
+    ports:
+      - "8501:8501"
 
 volumes:
   ollama:

@@ -22,6 +22,8 @@ generation = ["transformers==5.24.0", "bitsandbytes==0.50.2", "accelerate>=1.0"]
 agent = ["langgraph==1.2.25"]
 # M6 (ADR-0010): pinned so the Docker image is reproducible.
 api = ["fastapi==0.162.5", "uvicorn[standard]==0.54.0", "pydantic>=2.7"]
+# M7 (ADR-0012): Streamlit demo (altair and pandas come with streamlit).
+demo = ["streamlit==1.65.0", "requests==2.34.2"]
 dev = ["pytest", "pytest-cov", "ruff", "httpx"]
 
 [tool.hatch.build.targets.wheel]

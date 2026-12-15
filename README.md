@@ -156,15 +156,19 @@ automatic check (88.8% vs 97.8% on validation). The same 9B model scored higher 
 through transformers (+0.027 on validation), mostly by abstaining more; the cause (quantization, chat
 template or runtime) was not isolated. The 2B model is clearly worse (-0.103).
 
-## Run the service (Docker)
+## Run the service and the demo (Docker)
 
 ```powershell
 docker compose up --build
-# wait for "Application startup complete", then open http://localhost:8000/docs, or (PowerShell):
+# demo (Streamlit): http://localhost:8501   ·   API docs: http://localhost:8000/docs
+# wait for "Application startup complete" before asking; or call the API (PowerShell):
 Invoke-RestMethod http://localhost:8000/ask -Method Post -ContentType "application/json; charset=utf-8" -Body '{"question": "Sông Hồng chảy qua những tỉnh nào?"}'
 ```
 
 `/ask` returns the answer, whether the system abstained, the three passages it read and the timings.
+The demo ([ADR-0012](docs/decisions/ADR-0012-streamlit-demo.md)) has two pages: **Ask** shows the answer,
+the passages with the answer highlighted and the timings; **Results** is a dashboard of the measured
+results, read at run time from `results/*.json` (each chart names its source file).
 The first start downloads the corpus, the e5 encoder and the Ollama model into Docker volumes (several
 GB, a few minutes); later starts reuse them. Add `-f docker-compose.gpu.yml` to run Ollama on an NVIDIA
 GPU. The default Ollama model is `qwen3.5:4b-q4_K_M`, selected and measured in M6 (see Results); set
@@ -197,7 +201,7 @@ pytest
 
 Optional extras: `.[retrieval]` (BM25, FAISS), `.[data]` (UIT-ViQuAD download), `.[dense]`
 (sentence-transformers encoders), `.[generation]` (4-bit LLM answering, GPU), `.[agent]` (LangGraph search agent), `.[api]`
-(FastAPI service).
+(FastAPI service), `.[demo]` (Streamlit demo: `streamlit run app/streamlit_app.py`).
 GPU experiments run on Kaggle from GitHub Actions; see [docs/KAGGLE.md](docs/KAGGLE.md).
 
 ## Project layout
@@ -205,11 +209,14 @@ GPU experiments run on Kaggle from GitHub Actions; see [docs/KAGGLE.md](docs/KAG
 ```text
 src/vi_rag_agent/   library: data, BM25, dense retrieval, RRF fusion, metrics, QA scoring, generation, agent
   service/          serving: hybrid retriever, generator backends (Ollama, HF, fake), pipeline, FastAPI app
+  demo/             demo helpers: API client, answer highlighting, results extraction for the dashboard
+app/                Streamlit demo (ask page, results dashboard)
 scripts/            one script per experiment (run_*.py), report tables, Kaggle job tools, release notes
 results/            JSON results of real runs (the only source of reported numbers)
 tests/              pytest suite (metrics checked against hand-computed values)
 docs/               evaluation protocol, experiment protocols, ADRs, milestone reports
 Dockerfile          API + retriever image (CPU); docker-compose.yml adds Ollama (.gpu.yml for NVIDIA)
+Dockerfile.demo     Streamlit demo image (port 8501)
 .github/            CI, eval, Kaggle and release workflows; PR and issue templates
 ```
 

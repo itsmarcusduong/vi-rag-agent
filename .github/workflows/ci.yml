@@ -19,7 +19,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
       - name: Install
-        run: pip install -e ".[dev,retrieval,agent,api]"
+        run: pip install -e ".[dev,retrieval,agent,api,demo]"
       - name: Lint
         run: ruff check .
       - name: Format check
@@ -42,7 +42,8 @@ jobs:
         run: docker build -t vi-rag-agent:ci .
       - name: Smoke test
         run: |
-          docker run -d --name vra -p 8000:8000 -e VRA_SMOKE=1 -e VRA_GENERATOR=fake vi-rag-agent:ci
+          docker network create vra-net
+          docker run -d --name vra --network vra-net -p 8000:8000 -e VRA_SMOKE=1 -e VRA_GENERATOR=fake vi-rag-agent:ci
           for i in $(seq 1 30); do
             curl -fs http://localhost:8000/health && break
             sleep 2
@@ -52,6 +53,21 @@ jobs:
             -d '{"question": "Thủ đô của Việt Nam là gì?"}' | tee ask.json
           python3 -c "import json; h=json.load(open('health.json')); a=json.load(open('ask.json')); assert h['status']=='ok' and h['backend']=='fake'; assert len(a['passages'])==3 and a['answer']"
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8000/ask -H 'Content-Type: application/json' -d '{"question": ""}')" = 422
+      - name: Build demo image (M7)
+        run: docker build -f Dockerfile.demo -t vi-rag-agent-demo:ci .
+      - name: Demo smoke test
+        run: |
+          docker run -d --name vra-demo --network vra-net -p 8501:8501 -e API_URL=http://vra:8000 \
+            -v "$PWD/results:/app/results:ro" vi-rag-agent-demo:ci
+          for i in $(seq 1 30); do
+            curl -fs http://localhost:8501/_stcore/health && break
+            sleep 2
+          done
+          test "$(curl -fs http://localhost:8501/_stcore/health)" = ok
+          docker exec vra-demo python -c "import urllib.request; print(urllib.request.urlopen('http://vra:8000/health').read())"
+          docker exec vra-demo python -c "from vi_rag_agent.demo import summary; print(summary.headline('/app/results')['retrieval_mrr']['value'])"
       - name: Container logs
         if: always()
-        run: docker logs vra || true
+        run: |
+          docker logs vra || true
+          docker logs vra-demo || true
