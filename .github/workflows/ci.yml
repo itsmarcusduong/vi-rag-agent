@@ -19,10 +19,39 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
       - name: Install
-        run: pip install -e ".[dev,retrieval,agent]"
+        run: pip install -e ".[dev,retrieval,agent,api]"
       - name: Lint
         run: ruff check .
       - name: Format check
         run: ruff format --check .
       - name: Test
         run: pytest --cov=vi_rag_agent --cov-report=term-missing
+
+  # M6 (ADR-0010): the image builds from a clean checkout and serves /ask. Smoke mode uses a tiny
+  # built-in corpus and the fake generator, so it checks the wiring, not answer quality.
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate compose files
+        run: |
+          docker compose -f docker-compose.yml config -q
+          docker compose -f docker-compose.yml -f docker-compose.gpu.yml config -q
+      - name: Build image
+        run: docker build -t vi-rag-agent:ci .
+      - name: Smoke test
+        run: |
+          docker run -d --name vra -p 8000:8000 -e VRA_SMOKE=1 -e VRA_GENERATOR=fake vi-rag-agent:ci
+          for i in $(seq 1 30); do
+            curl -fs http://localhost:8000/health && break
+            sleep 2
+          done
+          curl -fs http://localhost:8000/health | tee health.json
+          curl -fs -X POST http://localhost:8000/ask -H 'Content-Type: application/json' \
+            -d '{"question": "Thủ đô của Việt Nam là gì?"}' | tee ask.json
+          python3 -c "import json; h=json.load(open('health.json')); a=json.load(open('ask.json')); assert h['status']=='ok' and h['backend']=='fake'; assert len(a['passages'])==3 and a['answer']"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8000/ask -H 'Content-Type: application/json' -d '{"question": ""}')" = 422
+      - name: Container logs
+        if: always()
+        run: docker logs vra || true

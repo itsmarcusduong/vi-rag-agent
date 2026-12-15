@@ -20,8 +20,9 @@ data = ["datasets>=2.18"]
 generation = ["transformers==5.24.0", "bitsandbytes==0.50.2", "accelerate>=1.0"]
 # M5.1: pinned so the agent graph behaves the same in every run (docs/protocols/m51_agent.md).
 agent = ["langgraph==1.2.25"]
-api = ["fastapi", "uvicorn[standard]", "pydantic"]
-dev = ["pytest", "pytest-cov", "ruff"]
+# M6 (ADR-0010): pinned so the Docker image is reproducible.
+api = ["fastapi==0.162.5", "uvicorn[standard]==0.54.0", "pydantic>=2.7"]
+dev = ["pytest", "pytest-cov", "ruff", "httpx"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/vi_rag_agent"]

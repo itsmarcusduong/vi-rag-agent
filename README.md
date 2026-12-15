@@ -136,6 +136,27 @@ answers. On held-out, A2 vs P1 is +0.002 [-0.012, +0.015], at 3.2x the latency. 
 passages (C6) does at least as well with no extra call. Even with one passage, the agent never chose to
 search. P1 is kept.
 
+## Run the service (Docker)
+
+```powershell
+docker compose up --build
+# then open http://localhost:8000/docs, or:
+curl -X POST http://localhost:8000/ask -H "Content-Type: application/json" -d '{"question": "Thủ đô của Việt Nam là gì?"}'
+```
+
+`/ask` returns the answer, whether the system abstained, the three passages it read and the timings.
+The first start downloads the corpus, the e5 encoder and the Ollama model into Docker volumes (several
+GB, a few minutes); later starts reuse them. Add `-f docker-compose.gpu.yml` to run Ollama on an NVIDIA
+GPU. The default Ollama model (`qwen3.5:2b-q4_K_M`) is **provisional and its quality is not measured
+yet**; M6 selects and measures the default ([protocol](docs/protocols/m6_serving.md)). The numbers in
+Results are for Qwen3.5-9B (4-bit), which needs a GPU of about 12 GB: on such a machine, install
+`.[api,dense,data,retrieval,generation]` and run `uvicorn vi_rag_agent.service.api:app` with
+`VRA_GENERATOR=hf` ([ADR-0010](docs/decisions/ADR-0010-serving-backends.md)).
+
+Verified so far: CI builds the image from a clean checkout and serves `/ask` in smoke mode (tiny built-in
+corpus, fake generator). The full `docker compose` run with Ollama has not been verified on a clean
+machine yet.
+
 ## Quick start (development)
 
 ```powershell
@@ -148,17 +169,20 @@ pytest
 ```
 
 Optional extras: `.[retrieval]` (BM25, FAISS), `.[data]` (UIT-ViQuAD download), `.[dense]`
-(sentence-transformers encoders), `.[generation]` (4-bit LLM answering, GPU), `.[agent]` (LangGraph search agent), `.[api]`.
+(sentence-transformers encoders), `.[generation]` (4-bit LLM answering, GPU), `.[agent]` (LangGraph search agent), `.[api]`
+(FastAPI service).
 GPU experiments run on Kaggle from GitHub Actions; see [docs/KAGGLE.md](docs/KAGGLE.md).
 
 ## Project layout
 
 ```text
 src/vi_rag_agent/   library: data, BM25, dense retrieval, RRF fusion, metrics, QA scoring, generation, agent
+  service/          serving: hybrid retriever, generator backends (Ollama, HF, fake), pipeline, FastAPI app
 scripts/            one script per experiment (run_*.py), report tables, Kaggle job tools, release notes
 results/            JSON results of real runs (the only source of reported numbers)
 tests/              pytest suite (metrics checked against hand-computed values)
 docs/               evaluation protocol, experiment protocols, ADRs, milestone reports
+Dockerfile          API + retriever image (CPU); docker-compose.yml adds Ollama (.gpu.yml for NVIDIA)
 .github/            CI, eval, Kaggle and release workflows; PR and issue templates
 ```
 
