@@ -3,7 +3,7 @@
 Vietnamese retrieval-augmented generation (RAG) and agentic question answering, built so that every
 claim comes with a measurement.
 
-> **Status: v0.7.0 released (M5.2, does extra retrieval help?); next: M6 serving (FastAPI + Docker).**
+> **Status: v0.7.0 released (M5.2, does extra retrieval help?); in progress: M6 serving (FastAPI + Docker).**
 > BM25, dense (FAISS) and hybrid (RRF) retrieval, a reranking study, end-to-end answer generation, an
 > agent-vs-plain-RAG study and an extra-retrieval study are measured. Numbers below are filled in only
 > from real runs committed under `results/` (see [docs/EVALUATION.md](docs/EVALUATION.md)).
@@ -26,7 +26,7 @@ question ──► BM25 ─┐
 question ──► e5 ───┘   ADR-0003                     ADR-0007, prompt with abstention (ADR-0008)
 ```
 
-Planned: a FastAPI service and Docker image (M6). Measured and not adopted: a cross-encoder reranker
+In progress (M6, [ADR-0010](docs/decisions/ADR-0010-serving-backends.md)): a FastAPI service and Docker image with two generator backends, Ollama for small GPUs and HF for the configuration above. The quality of the small served model is not measured yet ([protocol](docs/protocols/m6_serving.md)). Measured and not adopted: a cross-encoder reranker
 (ADR-0005), a LangGraph search agent (ADR-0008) and a forced extra-retrieval step (ADR-0009).
 
 ## Results
